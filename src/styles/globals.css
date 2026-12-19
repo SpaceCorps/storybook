@@ -3,6 +3,10 @@
 @import "./tokens.css";
 /* Modal scroll lock without a layout shift — see scroll-lock.css. */
 @import "./scroll-lock.css";
+/* Motion tokens, press feedback and the reduced-motion switch — see motion.css. */
+@import "./motion.css";
+/* Ligatures, tabular figures, placeholders, hyphenation — see typography.css. */
+@import "./typography.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -122,10 +126,10 @@
     box-shadow: var(--shadow-selectors);
   }
   .alert-animate-enter {
-    animation: alertGrowIn 200ms ease-out;
+    animation: alertGrowIn var(--motion-base) var(--ease-out-snap);
   }
   .toast-animate-enter {
-    animation: toastSlideIn 300ms ease-out;
+    animation: toastSlideIn var(--motion-base) var(--ease-out-snap);
   }
   .blade-animate-enter {
     animation: bladeSlideIn 200ms ease-out;

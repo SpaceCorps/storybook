@@ -185,7 +185,7 @@ const TabsTrigger = React.forwardRef<
         value={value}
         disabled={disabled}
         className={cn(
-          "inline-flex snap-start items-center justify-center self-stretch whitespace-nowrap rounded-[calc(var(--radius-boxes)-5px)] px-4 data-[orientation=vertical]:py-2 text-sm font-medium ring-offset-card transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-foreground/10 data-[state=active]:text-foreground forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4",
+          "inline-flex snap-start items-center justify-center self-stretch whitespace-nowrap rounded-[calc(var(--radius-boxes)-5px)] px-4 data-[orientation=vertical]:py-2 text-sm font-medium ring-offset-card press hover:bg-foreground/5 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-foreground/10 data-[state=active]:text-foreground forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4",
           className,
         )}
         onMouseDown={(event) => {
