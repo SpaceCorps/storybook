@@ -193,6 +193,10 @@ const TabsTrigger = React.forwardRef<
           // The same test Radix applies before it selects.
           if (!event.defaultPrevented && !disabled && event.button === 0 && !event.ctrlKey) {
             pressed.current = true;
+            // Radix focuses the trigger from this handler with a script call, which Chromium reads as the
+            // keyboard's, drawing the focus ring on every mouse press. Focusing first as a pointer does
+            // leaves Radix's call nothing to change; Tab and the arrow keys still show the ring.
+            event.currentTarget.focus({ focusVisible: false } as FocusOptions);
           }
         }}
         onMouseUp={(event) => {
