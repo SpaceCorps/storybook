@@ -321,8 +321,6 @@
   --font-family-serif: var(--font-serif);
 
   /* Both entry points define the keyframes these name. */
-  --animate-accordion-down: accordion-down var(--motion-base) var(--ease-out-snap);
-  --animate-accordion-up: accordion-up var(--motion-quick) var(--ease-out-snap);
   --animate-indeterminate: indeterminate 1.5s ease-in-out infinite;
 
   /* Neutral colors */

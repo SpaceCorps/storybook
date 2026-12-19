@@ -203,3 +203,155 @@
     filter: none !important;
   }
 }
+
+@utility motion-reveal-x {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  column-gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-out-snap);
+  /* A mark in front of the words shrinks and blurs with them, as an icon on its own does. */
+  & > svg {
+    transition-property: scale, filter;
+    transition-duration: var(--motion-quick);
+    transition-timing-function: var(--ease-out-snap);
+  }
+  &[data-state="off"] {
+    opacity: 0;
+    translate: calc(var(--motion-enter-distance) / -2) 0;
+  }
+  &[data-state="off"] > svg {
+    scale: 0.6;
+    filter: blur(2px);
+  }
+  /* A label that is not shown holds no text node (components/icon-swap.tsx): it is drawn from its attribute, after its mark, so it still takes its room. */
+  &[data-state="off"]::after {
+    content: attr(data-text);
+  }
+  /* A label whose room is not held leaves the flow while it fades out (the control is as narrow as the labels that are held). */
+  &[data-state="off"][data-hold="false"] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+}
+
+/*
+ * A figure whose digits roll (components/animated-number.tsx). A word of it with a digit has two
+ * layers. The value is the word itself, real text in the line: it alone gives the width and the line
+ * breaks, and it is what a person selects and copies. Its ink is clear, so what is seen is the layer
+ * under it, the drawing: generated content out of the flow, which takes no pointer and no selection.
+ * The value is painted over the drawing, so a selection or a find shows as it does on any text.
+ *
+ * A digit of the drawing is a cell one line high; the invisible "0" in it gives it the width of a
+ * tabular figure and the baseline of the text around it, and its strip of 0 to 9 sits over it and is
+ * moved up by `--n` lines. The move is a transition on `translate`, so a change after the first paint
+ * rolls and a mount does not, and one in the middle of a roll goes on from where the strip is. The
+ * three digits at the right wait one stagger step each (`--i`); every time is a token, so under
+ * reduced motion it is 1 ms and the step is 0.
+ */
+@utility number-roll {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* A word of the figure: the line breaks at a space, as it does in plain text, never inside a word. */
+@utility number-roll-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+@utility number-roll-value {
+  position: relative;
+  color: transparent;
+  /* Firefox may keep a clear ink in a selection, so it is told the system pair. Others do this alone. */
+  @supports (-moz-appearance: none) {
+    &::selection {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* Forced colors repaint all text: the value is then the one thing drawn. */
+  @media (forced-colors: active) {
+    color: inherit;
+  }
+}
+@utility number-roll-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+@utility number-roll-digit {
+  position: relative;
+  display: inline-block;
+  /* The cell is cut where it ends and is no place to move around in: the nine lines of the strip
+     under it add nothing to the area that a tab bar, a pill group, a panel or the page can be
+     moved over, and it keeps its baseline. */
+  overflow: clip;
+  &::before {
+    content: "0";
+    visibility: hidden;
+  }
+}
+@utility number-roll-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  translate: 0 calc(var(--n, 0) * -1lh);
+  transition-property: translate;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-out-snap);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+  &::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  }
+}
+@utility number-roll-text {
+  &::before {
+    content: attr(data-text);
+  }
+}
+
+/*
+ * Blocks that expand (`Collapsible`, `Accordion`): open in `--motion-base`, close in `--motion-fast`,
+ * height and opacity. The padding goes on an element inside the content, not on the box itself.
+ */
+@theme static {
+  --animate-collapsible-down: collapsible-down var(--motion-base) var(--ease-out-snap);
+  --animate-collapsible-up: collapsible-up var(--motion-fast) var(--ease-out-snap) forwards;
+  --animate-accordion-down: accordion-down var(--motion-base) var(--ease-out-snap);
+  --animate-accordion-up: accordion-up var(--motion-fast) var(--ease-out-snap) forwards;
+
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      overflow: hidden;
+    }
+  }
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height);
+      overflow: hidden;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+  }
+}

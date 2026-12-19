@@ -9,12 +9,14 @@ export * from "./types/density";
 
 // Density Scales
 export * from "./components/ui/density-scale";
+export * from "./components/ui/icon-swap";
 
 // Hooks for building custom overlays
 export * from "./hooks/use-return-focus";
 
 // Primitives
 export * from "./components/ui/accordion";
+export * from "./components/ui/animated-number";
 export * from "./components/ui/alert";
 export * from "./components/ui/app-shell";
 export * from "./components/ui/alert-dialog";

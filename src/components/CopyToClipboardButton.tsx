@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { IconSwap, LabelSwap } from "@/components/ui/icon-swap";
 import { cn } from "@/lib/utils";
 import { copyToClipboard } from "@/lib/clipboard";
 import { Densities } from "@/types/density";
@@ -94,25 +95,20 @@ export const CopyToClipboardButton: React.FC<CopyToClipboardButtonProps> = ({
         className,
       )}
     >
-      <span className={cn("relative", copyIconVariant({ density: effectiveDensity }))}>
-        <span
-          className={cn(
-            "absolute inset-0 transform transition-transform duration-200",
-            copied ? "scale-0" : "scale-100",
-          )}
-        >
-          <Copy className={copyIconVariant({ density: effectiveDensity })} />
-        </span>
-        <span
-          className={cn(
-            "absolute inset-0 transform transition-transform duration-200",
-            copied ? "scale-100" : "scale-0",
-          )}
-        >
-          <Check className={copyIconVariant({ density: effectiveDensity })} />
-        </span>
-      </span>
-      {label && <span className="text-small-label">{copied ? "Copied!" : label}</span>}
+      <IconSwap
+        state={copied ? "done" : "copy"}
+        states={{
+          copy: <Copy className={copyIconVariant({ density: effectiveDensity })} />,
+          done: <Check className={copyIconVariant({ density: effectiveDensity })} />,
+        }}
+      />
+      {label && (
+        <LabelSwap
+          className="text-small-label"
+          state={copied ? "done" : "copy"}
+          labels={{ copy: label, done: "Copied!" }}
+        />
+      )}
     </button>
   );
 };
