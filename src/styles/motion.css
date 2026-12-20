@@ -14,8 +14,8 @@
   --motion-fast: 150ms;
   --motion-base: 200ms;
   --motion-stagger: 20ms;
-  /* A host sets this below 1 (the Recruiting Rewards app uses 0.97); flat by default. */
-  --motion-press-scale: var(--sc-press-scale, 1);
+  /* Every button shrinks a little under the finger (RioRec feel). A host may set --sc-press-scale: 1 to stay flat. */
+  --motion-press-scale: var(--sc-press-scale, 0.97);
   --motion-lift: -1px;
   --motion-enter-distance: 8px;
 }
@@ -102,7 +102,7 @@
 /*
  * `press`: the whole of a press, for what is not a `Button` (a tab, a toggle, a chip or a row of a
  * layout, a sort header): the recipe above plus the pressed state itself, 1 px down and the scale
- * `--motion-press-scale` (the host sets it: Riorec 0.97, the other products stay flat). Only
+ * `--motion-press-scale` (0.97 by default; a host sets `--sc-press-scale: 1` to stay flat). Only
  * something that can be pressed (a button, a link, a role that acts as one) and is not disabled
  * moves, so a static row that carries it never shrinks under a text selection. The whole pressed
  * selector is inside `:where` (the `&` too), so it has no specificity: any class that sets its own
