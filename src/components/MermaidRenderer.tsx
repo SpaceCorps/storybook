@@ -36,7 +36,7 @@ const MermaidRenderer = memo(({ content }: MermaidRendererProps) => {
 
   return (
     <div className="group relative">
-      <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+      <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-(--motion-fast)">
         <CopyToClipboardButton textToCopy={content} />
       </div>
       <div className="mermaid-container rounded-md border bg-background p-4 overflow-x-auto slim-scrollbar">

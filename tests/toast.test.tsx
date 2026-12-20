@@ -690,7 +690,14 @@ describe("Toast colours", () => {
   it("honours prefers-reduced-motion for the slide-in and the slide-out", () => {
     const { toast: item } = renderVariant("info");
 
-    // `!` because the slide-in is plain CSS outside any layer, which beats every utility.
-    expect(item.className).toContain("motion-reduce:animate-none!");
+    // The enter and the exit are timed by the motion tokens (1 ms, no distance, under reduced
+    // motion), so the animation is never switched off: Radix waits for it to end.
+    expect(item.className).not.toContain("animate-none");
+    expect(css).toMatch(
+      /\.toast-animate-enter\s*\{\s*animation:\s*toastRiseIn var\(--motion-fast\)/,
+    );
+    expect(css).toMatch(
+      /\.toast-animate-enter\[data-state="closed"\]\s*\{\s*animation:\s*toastFadeOut var\(--motion-quick\)/,
+    );
   });
 });

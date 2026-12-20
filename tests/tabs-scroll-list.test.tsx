@@ -692,13 +692,19 @@ describe("TabsList scrolling: housekeeping", () => {
     rerender(<SixTabs />);
     rerender(<SixTabs value="c" />);
 
-    expect(FakeResizeObserver.instances).toHaveLength(1);
+    // Two observers for the life of the list and no more, however often it renders: the scroll
+    // hook's, on the list's own box, and the sliding highlight's, on the list and each of its tabs.
+    expect(FakeResizeObserver.instances).toHaveLength(2);
+    const highlight = FakeResizeObserver.instances[1]!;
     expect(observer.observe).toHaveBeenCalledTimes(1);
     expect(observer.observe).toHaveBeenCalledWith(list());
+    expect(highlight.observe).toHaveBeenCalledTimes(1 + TABS.length);
+    const released = highlight.disconnect.mock.calls.length;
 
     unmount();
 
     expect(observer.disconnect).toHaveBeenCalledTimes(1);
+    expect(highlight.disconnect).toHaveBeenCalledTimes(released + 1);
   });
 
   it("removes its scroll listener on unmount", () => {

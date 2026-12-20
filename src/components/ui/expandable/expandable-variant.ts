@@ -49,21 +49,18 @@ export const expandableChevronContainerVariant = cva(
   },
 );
 
-export const expandableChevronVariant = cva(
-  "opacity-50 shrink-0 transition-transform duration-200 ease-in-out",
-  {
-    variants: {
-      density: {
-        Small: "size-3",
-        Medium: "size-4",
-        Large: "size-5",
-      },
-    },
-    defaultVariants: {
-      density: "Medium",
+export const expandableChevronVariant = cva("opacity-50 shrink-0 motion-rotate", {
+  variants: {
+    density: {
+      Small: "size-3",
+      Medium: "size-4",
+      Large: "size-5",
     },
   },
-);
+  defaultVariants: {
+    density: "Medium",
+  },
+});
 
 export const expandableContentVariant = cva("overflow-hidden transition-all", {
   variants: {

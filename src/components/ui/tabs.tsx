@@ -107,8 +107,102 @@ type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &
  * - `justify-center-safe`: plain `justify-center` leaves the start of an overflowing list unreachable.
  * - A vertical list is not a scroller (see `data-[orientation=vertical]:overflow-visible`).
  */
+/*
+ * The selected tab's tint is one highlight that travels: it slides to the tab that is picked (200 ms
+ * on the travel curve, 1 ms under reduced motion) instead of fading out on one tab and in on the
+ * next, so a change of section reads as one move in a direction.
+ *
+ * The highlight is laid over the selected tab from its measured box, behind the tabs' text. Until it
+ * has a box to take (before the first layout, on the server, a tab inside a positioned wrapper) the
+ * selected tab paints the tint itself, as it always did: `--tabs-active-tint` is that tint, and the
+ * list clears it only once the highlight stands in for it. The first placement does not animate.
+ * Forced colours hide the highlight; the selected tab's underline is the cue there.
+ */
+function useTabsIndicator(listRef: React.RefObject<HTMLDivElement | null>) {
+  const indicatorRef = React.useRef<HTMLSpanElement | null>(null);
+  const placeRef = React.useRef<(() => void) | null>(null);
+  const watchRef = React.useRef<(() => void) | null>(null);
+
+  // Before the paint, so the tab never shows its own tint under the highlight.
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    const mark = indicatorRef.current;
+    if (!list || !mark) return;
+    let placed = false;
+    let frame = 0;
+
+    const place = () => {
+      const tab = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      if (!tab || tab.offsetParent !== list || !tab.offsetWidth || !tab.offsetHeight) {
+        placed = false;
+        mark.style.display = "";
+        list.style.removeProperty("--tabs-active-tint");
+        return;
+      }
+      if (!placed) {
+        // Neither the highlight nor the tab's own tint, which it replaces, animates the handover.
+        mark.style.transitionProperty = "none";
+        tab.style.transitionProperty = "none";
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          mark.style.transitionProperty = "";
+          tab.style.transitionProperty = "";
+        });
+      }
+      mark.style.width = `${tab.offsetWidth}px`;
+      mark.style.height = `${tab.offsetHeight}px`;
+      mark.style.translate = `${tab.offsetLeft}px ${tab.offsetTop}px`;
+      mark.style.display = "block";
+      list.style.setProperty("--tabs-active-tint", "transparent");
+      placed = true;
+    };
+
+    placeRef.current = place;
+    place();
+    const mutations = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) watchRef.current?.();
+      place();
+    });
+    mutations.observe(list, {
+      attributes: true,
+      attributeFilter: ["data-state"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return () => {
+      placeRef.current = null;
+      cancelAnimationFrame(frame);
+      mutations.disconnect();
+      mark.style.display = "";
+      list.style.removeProperty("--tabs-active-tint");
+    };
+  }, [listRef]);
+
+  // A tab moves when the list's box changes and when any tab does (a font that arrives late, a
+  // label that changes), so both are watched; tabs that come and go are picked up as they do.
+  React.useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const resizes = new ResizeObserver(() => placeRef.current?.());
+    const watch = () => {
+      resizes.disconnect();
+      resizes.observe(list);
+      list.querySelectorAll('[role="tab"]').forEach((tab) => resizes.observe(tab));
+    };
+    watchRef.current = watch;
+    watch();
+    return () => {
+      watchRef.current = null;
+      resizes.disconnect();
+    };
+  }, [listRef]);
+
+  return indicatorRef;
+}
+
 const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, TabsListProps>(
-  ({ className, useRadix: _useRadix, onFocus, ...props }, ref) => {
+  ({ className, useRadix: _useRadix, onFocus, children, ...props }, ref) => {
     const listRef = React.useRef<HTMLDivElement | null>(null);
     const setRefs = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -122,6 +216,7 @@ const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, T
       listRef,
       React.useContext(TabsContext).value,
     );
+    const indicatorRef = useTabsIndicator(listRef);
 
     return (
       <TabsPrimitive.List
@@ -129,7 +224,7 @@ const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, T
         data-overflow-left={edges.left ? "" : undefined}
         data-overflow-right={edges.right ? "" : undefined}
         className={cn(
-          "inline-flex h-9 max-w-full items-center justify-center-safe rounded-box border border-border bg-card p-[4px] text-muted-foreground",
+          "relative isolate inline-flex h-9 max-w-full items-center justify-center-safe rounded-box border border-border bg-card p-[4px] text-muted-foreground",
           "overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory [--tabs-fade:1.5rem] scroll-px-(--tabs-fade) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[orientation=vertical]:overflow-visible",
           "[--tabs-mask:linear-gradient(to_right,transparent,#000_var(--tabs-fade-left,0px),#000_calc(100%_-_var(--tabs-fade-right,0px)),transparent)]",
           "data-[overflow-left]:[--tabs-fade-left:var(--tabs-fade)] data-[overflow-right]:[--tabs-fade-right:var(--tabs-fade)]",
@@ -141,7 +236,15 @@ const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, T
           revealFocused(event);
         }}
         {...props}
-      />
+      >
+        {children}
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          data-slot="tabs-indicator"
+          className="pointer-events-none absolute left-0 top-0 -z-10 hidden rounded-[calc(var(--radius-boxes)-5px)] bg-foreground/10 transition-[translate,width,height] duration-(--motion-base) ease-in-out-snap forced-colors:bg-transparent"
+        />
+      </TabsPrimitive.List>
     );
   },
 );
@@ -185,7 +288,7 @@ const TabsTrigger = React.forwardRef<
         value={value}
         disabled={disabled}
         className={cn(
-          "inline-flex snap-start items-center justify-center self-stretch whitespace-nowrap rounded-[calc(var(--radius-boxes)-5px)] px-4 data-[orientation=vertical]:py-2 text-sm font-medium ring-offset-card press hover:bg-foreground/5 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-foreground/10 data-[state=active]:text-foreground forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4",
+          "inline-flex snap-start items-center justify-center self-stretch whitespace-nowrap rounded-[calc(var(--radius-boxes)-5px)] px-4 data-[orientation=vertical]:py-2 text-sm font-medium ring-offset-card press hover:bg-foreground/5 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-[var(--tabs-active-tint,color-mix(in_oklab,var(--foreground)_10%,transparent))] data-[state=active]:text-foreground forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4",
           className,
         )}
         onMouseDown={(event) => {

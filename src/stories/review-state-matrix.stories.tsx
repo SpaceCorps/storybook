@@ -91,7 +91,7 @@ export const BothThemes: Story = {};
 export const KeyboardAndPointer: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.hover(canvas.getByRole("button", { name: "light Hover action", exact: true }));
+    await userEvent.hover(canvas.getByRole("button", { name: /^light Hover action$/ }));
     const focusField = canvas.getAllByRole("textbox", { name: "Project name" })[2];
     if (!focusField) throw new Error("Missing focus field");
     focusField.focus();

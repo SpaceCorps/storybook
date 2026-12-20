@@ -18,3 +18,15 @@ export const Default: StoryObj<typeof Progress> = {
     </div>
   ),
 };
+
+/**
+ * Work of unknown length. The bar travels along the track; under reduced motion it stands still as
+ * a striped fill of the whole track, so it is never read as an amount done.
+ */
+export const Indeterminate: StoryObj<typeof Progress> = {
+  render: () => (
+    <div className="w-[60%]">
+      <Progress indeterminate value={null} aria-label="Loading" />
+    </div>
+  ),
+};

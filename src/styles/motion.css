@@ -97,6 +97,15 @@
   &[data-state="off"][data-text]::before {
     content: attr(data-text);
   }
+  /* Less motion is less movement, not only less time: the off state keeps its fade and nothing else. */
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="off"],
+    &[data-state="off"][data-motion="rotate"] {
+      scale: 1;
+      rotate: none;
+      filter: none;
+    }
+  }
 }
 
 /*
@@ -228,6 +237,12 @@
     scale: 0.6;
     filter: blur(2px);
   }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="off"] > svg {
+      scale: 1;
+      filter: none;
+    }
+  }
   /* A label that is not shown holds no text node (components/icon-swap.tsx): it is drawn from its attribute, after its mark, so it still takes its room. */
   &[data-state="off"]::after {
     content: attr(data-text);
@@ -352,6 +367,41 @@
       height: 0;
       opacity: 0;
       overflow: hidden;
+    }
+  }
+}
+
+/*
+ * A dialog arrives as a fade and half the enter distance (4 px) of rise, in `--motion-fast`, and
+ * leaves the same way in `--motion-quick`: an exit is never slower than the enter it undoes. The
+ * move is a `transform`, so it adds to the `translate` that centres the panel. Under reduced motion
+ * the tokens make it 1 ms with no distance, and the animation still ends (Radix waits for it).
+ */
+@theme static {
+  --animate-dialog-in: dialog-in var(--motion-fast) var(--ease-out-snap);
+  --animate-dialog-out: dialog-out var(--motion-quick) var(--ease-out-snap) forwards;
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-enter-distance) / 2));
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-enter-distance) / 2));
+    }
+  }
+}
+
+/* Content that takes the place of a `Skeleton` fades in instead of popping (1 ms under reduced motion). */
+@theme static {
+  --animate-fade-in: motion-fade-in var(--motion-fast) var(--ease-standard);
+
+  @keyframes motion-fade-in {
+    from {
+      opacity: 0;
     }
   }
 }

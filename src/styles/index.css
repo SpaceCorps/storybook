@@ -60,24 +60,32 @@
 }
 
 /* Toast animation */
-@keyframes toastSlideIn {
+/* A toast rises the enter distance as it fades in, and only fades as it goes: 1 ms and no distance under reduced motion. */
+@keyframes toastRiseIn {
   from {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateY(var(--motion-enter-distance));
   }
+}
+
+@keyframes toastFadeOut {
   to {
-    opacity: 1;
-    transform: translateX(0);
+    opacity: 0;
   }
 }
 
 .toast-animate-enter {
-  animation: toastSlideIn var(--motion-base) var(--ease-out-snap);
+  animation: toastRiseIn var(--motion-fast) var(--ease-out-snap);
 }
 
 /* Radix UI toast animations using data attributes */
 [data-radix-toast-root][data-state="open"] {
-  animation: toastSlideIn var(--motion-base) var(--ease-out-snap);
+  animation: toastRiseIn var(--motion-fast) var(--ease-out-snap);
+}
+
+.toast-animate-enter[data-state="closed"],
+[data-radix-toast-root][data-state="closed"] {
+  animation: toastFadeOut var(--motion-quick) var(--ease-standard) forwards;
 }
 
 /* Indeterminate progress bar animation */
@@ -90,10 +98,16 @@
   }
 }
 
+/* A still bar a third wide reads as "33% done": the whole track is striped instead, which is no amount. */
 @media (prefers-reduced-motion: reduce) {
   .animate-indeterminate {
     animation: none;
-    opacity: 0.7;
+    width: 100%;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      color-mix(in srgb, var(--background) 65%, transparent) 6px 12px
+    );
   }
 }
 
