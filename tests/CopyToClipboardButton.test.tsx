@@ -70,7 +70,7 @@ describe("CopyToClipboardButton", () => {
     const button = container.querySelector("button")!;
     expect(button).not.toBeNull();
     // Icon span should now use Large density
-    const iconSpan = container.querySelector("span.relative");
-    expect(iconSpan?.getAttribute("class")).toContain("size-5");
+    const icon = container.querySelector("svg");
+    expect(icon?.getAttribute("class")).toContain("size-5");
   });
 });

@@ -1,0 +1,46 @@
+/*
+ * Typography rules ported from the Recruiting Rewards storybook. Only what is independent of its
+ * Manrope/Lora scale: SpaceCorps keeps Geist and Tailwind's text sizes.
+ */
+@layer base {
+  /* No ligatures: a person's "->", "<-", "(c)" or "<3" must stay what they typed, at every size. */
+  body {
+    font-variant-ligatures: none;
+  }
+
+  /* Figures line up where they are compared: counts, times, table cells, badges, pagers. */
+  :where(td, th, [role="gridcell"], [role="columnheader"], time, kbd, [data-slot="badge"]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * A placeholder is the field's own text in a quieter ink: the field's size and line height (the
+   * browser's own pseudo-element can fall back to 13 px), at least 4.5:1 on a surface.
+   */
+  :where(input, textarea)::placeholder {
+    font-size: inherit;
+    line-height: inherit;
+    opacity: 1;
+  }
+
+  /*
+   * Compounds hyphenate at dictionary points in running prose only. A name, a heading, a badge, a
+   * button, a tab, a label or a table cell never breaks inside a word: it wraps whole or is cut
+   * with an ellipsis.
+   */
+  :where(p, blockquote, figcaption, dd) {
+    hyphens: auto;
+  }
+  :where(h1, h2, h3, h4, h5, h6, td, th, button, label, [role="tab"]) {
+    hyphens: manual;
+  }
+  :where(h1, h2, h3, h4, h5, h6, td, th, button, label, [role="tab"])
+    :where(p, li, dd, blockquote, figcaption) {
+    hyphens: manual;
+  }
+
+  /* Headings balance their lines instead of leaving one orphaned word. */
+  :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+}

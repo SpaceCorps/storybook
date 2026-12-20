@@ -88,7 +88,7 @@ const StackedProgress = React.forwardRef<HTMLDivElement, StackedProgressProps>(
           };
 
       const visualClass = cn(
-        "h-full min-w-0 transition-all duration-300 ease-in-out",
+        "h-full min-w-0 transition-all duration-(--motion-base) ease-in-out",
         stackedProgressSegmentColor[segment.color ?? "primary"],
         segment.indeterminate && "animate-indeterminate",
         segment.className,
