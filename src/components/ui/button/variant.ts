@@ -28,14 +28,15 @@ export const buttonVariant = cva(
     variants: {
       variant: {
         default: `bg-primary text-primary-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
-        destructive: `bg-destructive text-destructive-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        destructive: `bg-[var(--destructive-200)] text-[var(--destructive-800)] dark:bg-[var(--destructive-800)] dark:text-[var(--destructive-100)] hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        "destructive-solid": `bg-destructive text-destructive-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
         outline: `border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground aria-disabled:hover:bg-background ${surfaceSoftDisabled}`,
         secondary: `bg-secondary text-secondary-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
-        success: `bg-success text-success-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
-        warning: `bg-warning text-warning-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
-        info: `bg-info text-info-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        success: `bg-[var(--success-200)] text-[var(--success-800)] dark:bg-[var(--success-800)] dark:text-[var(--success-100)] hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        warning: `bg-[var(--warning-200)] text-[var(--warning-800)] dark:bg-[var(--warning-800)] dark:text-[var(--warning-100)] hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        info: `bg-[var(--info-200)] text-[var(--info-800)] dark:bg-[var(--info-800)] dark:text-[var(--info-100)] hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
         ghost: `hover:bg-accent hover:text-accent-foreground aria-disabled:hover:bg-transparent ${surfaceSoftDisabled}`,
-        link: "text-primary underline-offset-4 hover:underline brightness-90 hover:brightness-100 aria-disabled:hover:no-underline aria-disabled:hover:brightness-90",
+        link: "text-primary underline underline-offset-4 hover:decoration-2 brightness-90 hover:brightness-100 aria-disabled:hover:brightness-90",
         inline:
           "text-primary underline hover:no-underline !p-0 !h-auto aria-disabled:hover:underline",
         ai: `bg-background  hover:bg-accent hover:text-accent-foreground aria-disabled:hover:bg-background ${surfaceSoftDisabled}`,

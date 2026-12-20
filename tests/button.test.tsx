@@ -63,8 +63,8 @@ describe("Button component", () => {
       </Button>,
     );
     const btn = container.querySelector("button");
-    expect(btn?.className).toContain("bg-destructive");
-    expect(btn?.className).toContain("text-destructive-foreground");
+    expect(btn?.className).toContain("bg-[var(--destructive-200)]");
+    expect(btn?.className).toContain("text-[var(--destructive-800)]");
   });
 });
 

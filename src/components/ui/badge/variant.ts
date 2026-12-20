@@ -18,7 +18,7 @@ export const badgeVariant = cva(
         info: "border-transparent bg-[var(--info-200)] text-[var(--info-800)] dark:bg-[var(--info-800)] dark:text-[var(--info-100)]",
       },
       density: {
-        Small: "px-1 py-0 text-[10px]",
+        Small: "px-1 py-0 text-xs",
         Medium: "px-2 py-0.5 text-xs",
         Large: "px-3 py-1 text-sm",
       },

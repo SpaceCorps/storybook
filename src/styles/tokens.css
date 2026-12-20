@@ -121,7 +121,7 @@
   --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.05);
   --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.05);
   --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.05);
-  --shadow-xl: 0 6px 10px 0 hsl(0 0% 0% / 0.05);
+  --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.05);
   --shadow-2xl: 0 8px 14px 0 hsl(0 0% 0% / 0.08);
 
   /* Misc framework tokens */
@@ -379,7 +379,7 @@
 
   /* Typography */
   --text-body: 14px;
-  --text-large-body: 14px;
+  --text-large-body: 16px;
   --text-large-label: 14px;
   --text-small-label: 12px;
 
