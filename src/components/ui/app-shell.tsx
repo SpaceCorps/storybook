@@ -220,7 +220,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
               <div
                 className={cn(
                   typeScale.title,
-                  "flex items-center gap-2.5 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
+                  "flex items-center gap-2.5 p-2 group-data-[collapsible=icon]:max-w-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
                 )}
               >
                 {brandIcon ? <span className="flex shrink-0 items-center">{brandIcon}</span> : null}

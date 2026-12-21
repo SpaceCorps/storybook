@@ -609,7 +609,10 @@ const SidebarHeader = React.forwardRef<HTMLDivElement, React.ComponentProps<"div
       <div
         ref={ref}
         data-sidebar="header"
-        className={cn("flex flex-col gap-2 p-2", className)}
+        className={cn(
+          "flex flex-col gap-2 p-2 transition-[padding-top] duration-200 ease-in-out-snap motion-reduce:transition-none",
+          className,
+        )}
         {...props}
       />
     );
@@ -767,7 +770,9 @@ const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li
     <li
       ref={ref}
       data-sidebar="menu-item"
-      className={cn("group/menu-item relative", className)}
+      // Keep the row attached to the shrinking column. An intrinsic width centres the
+      // entire disappearing label and can push its icon outside the rail mid-transition.
+      className={cn("group/menu-item relative group-data-[collapsible=icon]:min-w-full", className)}
       {...props}
     />
   ),
