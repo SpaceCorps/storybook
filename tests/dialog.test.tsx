@@ -103,8 +103,8 @@ describe("Dialog component", () => {
     const header = closeButton.parentElement!;
     expect(header.className).toContain("items-start");
     expect(header.className).not.toContain("items-center");
-    // -mt-1 centres the 24px button on the 16px title line.
-    expect(closeButton.className).toContain("-mt-1");
+    // The title now has the same line height as the close button.
+    expect(closeButton.className).not.toContain("-mt-1");
   });
 });
 

@@ -9,6 +9,7 @@ import { CardContentLayoutReset } from "@/components/ui/card-flush-context";
 import { FieldReset } from "@/components/ui/field";
 import { useOverlayExit } from "@/lib/overlay-exit";
 import { cn } from "@/lib/utils";
+import { typeScale } from "@/components/ui/type-scale";
 import { useReturnFocus } from "@/hooks/use-return-focus";
 import { overlayCloseVariant, overlayVariant } from "./overlay-variant";
 
@@ -102,9 +103,8 @@ const DialogHeader = ({ className, children, hideCloseButton, ...props }: Dialog
     <div className="min-w-0 flex-1">{children}</div>
     {!hideCloseButton && (
       // Pinned to the title row, not centred on the whole header: with a description under the
-      // title, `items-center` floated the X halfway down. The -mt-1 centres the 24px button on
-      // the 16px `leading-none` title line, and -mr-1 puts the icon on the content's right edge.
-      <DialogPrimitive.Close className={cn(overlayCloseVariant(), "-mr-1 -mt-1")}>
+      // title, `items-center` floated the X halfway down. The button and title share a 24px line.
+      <DialogPrimitive.Close className={cn(overlayCloseVariant(), "-mr-1")}>
         <X className="size-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -134,11 +134,7 @@ const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn("text-base font-semibold leading-none tracking-tight", className)}
-    {...props}
-  />
+  <DialogPrimitive.Title ref={ref} className={cn(typeScale.title, className)} {...props} />
 ));
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 

@@ -94,7 +94,14 @@ Projects without Tailwind can import the precompiled bundle instead (tokens, uti
 import "@spacecorps/components/style.css";
 ```
 
-Geist fonts are optional; see [Font Setup](#3-font-setup).
+To match Storybook, load both variable fonts as shown in [Font Setup](#3-font-setup).
+The theme names the families. Your app serves their files.
+
+Import `typeScale` from `@spacecorps/components/ui` for the same hierarchy as the
+[typography story](src/stories/typography.stories.tsx). Use `heading` for the main task,
+`section` for groups, `title` for cards and dialogs, and `body`, `label`, or `caption` for
+supporting text. The `numeric` role aligns figures, and `code` uses Geist Mono.
+Pass these class strings to `className` or combine them using `cn(typeScale.body, "text-muted-foreground")`.
 
 ### Consuming from another SpaceCorps site (pnpm / vite-plus)
 

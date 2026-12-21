@@ -699,7 +699,7 @@ const SidebarGroupLabel = React.forwardRef<
       ref={ref}
       data-sidebar="group-label"
       className={cn(
-        "duration-200 flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-foreground/70 focus-visible:outline-hidden ring-ring transition-[margin,opa] ease-in-out-snap motion-reduce:transition-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "duration-200 flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-foreground/70 focus-visible:outline-hidden ring-ring transition-[margin,opacity] ease-in-out-snap motion-reduce:transition-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         // Hidden in the rail, but still a box, and it is pulled up over the end of the section above. It
         // has to let the pointer through, or it covers the bottom fifth of that section's last button.
         "group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",

@@ -5,6 +5,7 @@ import { CardContentLayoutReset } from "@/components/ui/card-flush-context";
 import { FieldReset } from "@/components/ui/field";
 import { useOverlayExit } from "@/lib/overlay-exit";
 import { cn } from "@/lib/utils";
+import { typeScale } from "@/components/ui/type-scale";
 import { useReturnFocus } from "@/hooks/use-return-focus";
 import { overlayVariant } from "./overlay-variant";
 import { buttonVariant } from "@/components/ui/button";
@@ -114,11 +115,7 @@ const AlertDialogTitle = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Title
-    ref={ref}
-    className={cn("text-lg font-semibold", className)}
-    {...props}
-  />
+  <AlertDialogPrimitive.Title ref={ref} className={cn(typeScale.section, className)} {...props} />
 ));
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName;
 

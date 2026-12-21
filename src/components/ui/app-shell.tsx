@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { typeScale } from "@/components/ui/type-scale";
 
 import {
   Sidebar,
@@ -216,7 +217,12 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
         <Sidebar label={sidebarLabel}>
           {brandIcon || brandName ? (
             <SidebarHeader>
-              <div className="flex items-center gap-2.5 p-2 font-semibold group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
+              <div
+                className={cn(
+                  typeScale.title,
+                  "flex items-center gap-2.5 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
+                )}
+              >
                 {brandIcon ? <span className="flex shrink-0 items-center">{brandIcon}</span> : null}
                 {brandName ? (
                   <span className="truncate group-data-[collapsible=icon]:hidden">{brandName}</span>
@@ -232,7 +238,7 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
         <SidebarInset>
           <SidebarInsetHeader>
             <SidebarTrigger className="md:hidden" />
-            {title ? <span className="font-semibold">{title}</span> : null}
+            {title ? <span className={cn(typeScale.section, "truncate")}>{title}</span> : null}
             {headerActions ? (
               <div className={cn("ml-auto flex shrink-0 items-center gap-2")}>{headerActions}</div>
             ) : null}

@@ -9,6 +9,7 @@ export * from "./types/density";
 
 // Density Scales
 export * from "./components/ui/density-scale";
+export * from "./components/ui/type-scale";
 export * from "./components/ui/icon-swap";
 
 // Hooks for building custom overlays
