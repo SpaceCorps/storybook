@@ -17,7 +17,10 @@
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
 
-    &:dir(rtl) {
+    /* CSS minifiers may lower :dir() to a language list. Direction can change
+       independently of the current language, including in Storybook. */
+    &[dir="rtl"],
+    [dir="rtl"] &:not([dir="ltr"]) {
       background-position: left 0.75rem center;
     }
     &:where(.dark, .dark *) {
