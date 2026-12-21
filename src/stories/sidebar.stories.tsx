@@ -252,7 +252,16 @@ export const DrawerWithAMenu: StoryObj = {
     await expect(getComputedStyle(panel.previousElementSibling!).animationName).toBe(
       reduced ? "none" : "sc-sidebar-dim",
     );
-    await userEvent.keyboard("{Escape}");
+    const close = within(panel).getByRole("button", { name: "Close" });
+    await waitFor(() => {
+      const box = close.getBoundingClientRect();
+      const target = panel.ownerDocument.elementFromPoint(
+        box.x + box.width / 2,
+        box.y + box.height / 2,
+      );
+      expect(close.contains(target)).toBe(true);
+    });
+    await userEvent.click(close);
     await waitFor(() => expect(toggle).toHaveFocus());
   },
   parameters: {
