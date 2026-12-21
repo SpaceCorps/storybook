@@ -321,6 +321,7 @@ const Sidebar = React.forwardRef<
             side={side}
             data-sidebar="sidebar"
             data-mobile="true"
+            data-side={side}
             aria-describedby={undefined}
             className={cn(
               "flex flex-col gap-0 bg-secondary p-0 text-foreground",
