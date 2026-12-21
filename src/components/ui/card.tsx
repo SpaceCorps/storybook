@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { typeScale } from "@/components/ui/type-scale";
 import { CardContentLayoutContext } from "./card-flush-context";
 
 const Card = React.forwardRef<
@@ -41,12 +42,7 @@ CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="card-title"
-      className={cn("font-semibold leading-none tracking-tight", className)}
-      {...props}
-    />
+    <div ref={ref} data-slot="card-title" className={cn(typeScale.title, className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";
@@ -56,7 +52,7 @@ const CardDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
     <div
       ref={ref}
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(typeScale.body, "text-muted-foreground", className)}
       {...props}
     />
   ),

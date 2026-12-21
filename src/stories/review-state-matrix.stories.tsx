@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
+import { fieldErrorTextClass } from "@/components/ui/field/field-variant";
 import { Densities } from "@/types/density";
 
 function StateMatrix() {
@@ -59,7 +60,7 @@ function StateMatrix() {
                     <Badge density={Densities.Small}>In progress</Badge>
                   </div>
                   {state === "Invalid" && (
-                    <p className="text-sm text-destructive dark:text-red">
+                    <p className={`text-sm ${fieldErrorTextClass}`}>
                       Enter a valid project name before saving.
                     </p>
                   )}

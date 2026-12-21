@@ -99,7 +99,21 @@ const expectEvenGutters = async (canvasElement: HTMLElement) => {
 const expectActiveVisible = async (canvasElement: HTMLElement) => {
   const list = within(canvasElement).getByRole("tablist");
   const active = within(list).getByRole("tab", { selected: true });
-  await expect(getComputedStyle(active).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  // A measured list paints the selected background on a sliding indicator.
+  // Check its ink and actual placement, including the unequal-width inline tabs.
+  const indicator = list.querySelector<HTMLElement>('[data-slot="tabs-indicator"]');
+  if (!indicator) throw new Error("Missing tab indicator");
+  await waitFor(async () => {
+    await expect(indicator).toBeVisible();
+    const ink = getComputedStyle(indicator).backgroundColor;
+    await expect(ink).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(ink).not.toBe(getComputedStyle(list).backgroundColor);
+    const mark = indicator.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    for (const edge of ["left", "top", "width", "height"] as const) {
+      await expect(Math.abs(mark[edge] - tab[edge])).toBeLessThan(1);
+    }
+  });
 };
 
 /** A list that fits is a plain segmented control: no fade, no scrolling, the shape it always was. */

@@ -609,7 +609,10 @@ const SidebarHeader = React.forwardRef<HTMLDivElement, React.ComponentProps<"div
       <div
         ref={ref}
         data-sidebar="header"
-        className={cn("flex flex-col gap-2 p-2", className)}
+        className={cn(
+          "flex flex-col gap-2 p-2 transition-[padding-top] duration-200 ease-in-out-snap motion-reduce:transition-none",
+          className,
+        )}
         {...props}
       />
     );
@@ -699,7 +702,7 @@ const SidebarGroupLabel = React.forwardRef<
       ref={ref}
       data-sidebar="group-label"
       className={cn(
-        "duration-200 flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-foreground/70 focus-visible:outline-hidden ring-ring transition-[margin,opa] ease-in-out-snap motion-reduce:transition-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "duration-200 flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-foreground/70 focus-visible:outline-hidden ring-ring transition-[margin,opacity] ease-in-out-snap motion-reduce:transition-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         // Hidden in the rail, but still a box, and it is pulled up over the end of the section above. It
         // has to let the pointer through, or it covers the bottom fifth of that section's last button.
         "group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
@@ -767,7 +770,9 @@ const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li
     <li
       ref={ref}
       data-sidebar="menu-item"
-      className={cn("group/menu-item relative", className)}
+      // Keep the row attached to the shrinking column. An intrinsic width centres the
+      // entire disappearing label and can push its icon outside the rail mid-transition.
+      className={cn("group/menu-item relative group-data-[collapsible=icon]:min-w-full", className)}
       {...props}
     />
   ),

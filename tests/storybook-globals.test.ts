@@ -210,27 +210,12 @@ function findParameterGlobals(source: string, file: string): string[] {
   return found;
 }
 
-/**
- * Stories known to ask for a theme through `parameters.globals`. Each says why it is left: the entry
- * is a bug that only the toolbar and `<html>` feel, because the story wraps itself in its own theme.
- */
-const PARAMETER_GLOBALS_ALLOWLIST: ReadonlyArray<{ file: string; reason: string }> = [
-  {
-    file: "src/stories/typography.stories.tsx",
-    reason:
-      "DarkMode and LightMode wrap their content in their own .dark / light div, so the page looks as meant; only <html> stays light. For the story's owner to move to a story-level globals entry.",
-  },
-];
-
 describe("stories ask for their theme in a way Storybook honours", () => {
   const stories = readdirSync(srcDir, { recursive: true, encoding: "utf8" })
     .map((relative) => relative.replaceAll("\\", "/"))
     .filter((relative) => /\.stories\.tsx?$/.test(relative));
   const misuse = stories.flatMap((relative) =>
     findParameterGlobals(readFileSync(path.join(srcDir, relative), "utf8"), `src/${relative}`),
-  );
-  const unexpected = misuse.filter(
-    (site) => !PARAMETER_GLOBALS_ALLOWLIST.some((entry) => site.startsWith(`${entry.file}:`)),
   );
 
   it("finds a globals entry inside parameters, and only there", () => {
@@ -254,19 +239,9 @@ describe("stories ask for their theme in a way Storybook honours", () => {
 
   it("has no story that sets its theme through parameters.globals", () => {
     expect(
-      unexpected,
+      misuse,
       "use a story-level `globals: { theme }` entry, and say so with a play function that checks <html>",
     ).toEqual([]);
-  });
-
-  it("keeps the allowlist honest: every entry is explained and still needed", () => {
-    for (const entry of PARAMETER_GLOBALS_ALLOWLIST) {
-      expect(entry.reason.trim().length, entry.file).toBeGreaterThan(10);
-      expect(
-        misuse.some((site) => site.startsWith(`${entry.file}:`)),
-        `${entry.file} no longer sets parameters.globals; remove it`,
-      ).toBe(true);
-    }
   });
 
   it("is satisfied by the Keyboard stories, whose Dark story sets its theme the honoured way", () => {
