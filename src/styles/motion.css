@@ -405,3 +405,50 @@
     }
   }
 }
+
+/* The sidebar portals its drawer and backdrop together. Distinct exit names let Radix
+ * wait for both animations before unmounting. Other sheets keep their own motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sidebar="sidebar"][data-mobile="true"] {
+    --sc-drawer-offset: -100%;
+    &[data-side="right"] {
+      --sc-drawer-offset: 100%;
+    }
+    &[data-state="open"] {
+      animation: sc-sidebar-drawer-in var(--motion-base) var(--ease-out-snap);
+    }
+    &[data-state="closed"] {
+      animation: sc-sidebar-drawer-out var(--motion-fast) ease-in forwards;
+    }
+  }
+
+  [data-overlay-exit]:has(+ [data-sidebar="sidebar"][data-mobile="true"]) {
+    &[data-state="open"] {
+      animation: sc-sidebar-dim var(--motion-fast) ease-out;
+    }
+    &[data-state="closed"] {
+      animation: sc-sidebar-undim var(--motion-fast) ease-in forwards;
+    }
+  }
+}
+
+@keyframes sc-sidebar-drawer-in {
+  from {
+    transform: translateX(var(--sc-drawer-offset));
+  }
+}
+@keyframes sc-sidebar-drawer-out {
+  to {
+    transform: translateX(var(--sc-drawer-offset));
+  }
+}
+@keyframes sc-sidebar-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-sidebar-undim {
+  to {
+    opacity: 0;
+  }
+}

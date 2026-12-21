@@ -239,6 +239,22 @@ export const AppShellKeyboard: StoryObj = {
  * something else is not a destination. A button that routes in script can pass `closeOnSelect`.
  */
 export const DrawerWithAMenu: StoryObj = {
+  play: async ({ canvasElement }) => {
+    if (window.innerWidth >= 768) return;
+    const page = within(canvasElement.ownerDocument.body);
+    const toggle = page.getByRole("button", { name: "Toggle Sidebar" });
+    await userEvent.click(toggle);
+    const panel = await page.findByRole("dialog", { name: "Navigation" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    await expect(getComputedStyle(panel).animationName).toBe(
+      reduced ? "none" : "sc-sidebar-drawer-in",
+    );
+    await expect(getComputedStyle(panel.previousElementSibling!).animationName).toBe(
+      reduced ? "none" : "sc-sidebar-dim",
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(toggle).toHaveFocus());
+  },
   parameters: {
     layout: "fullscreen",
     // The drawer needs a narrow window and portals out of #storybook-root.
