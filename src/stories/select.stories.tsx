@@ -29,3 +29,26 @@ export const Default: StoryObj = {
     </Select>
   ),
 };
+
+export const Filters: StoryObj = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      <select
+        aria-label="Category"
+        className="max-w-full rounded-field border border-input bg-background px-3 h-9 text-sm"
+      >
+        <option>All categories</option>
+        <option>Arcade</option>
+      </select>
+      <Select defaultValue="subscriptions">
+        <SelectTrigger aria-label="Sort by" className="w-44 max-w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="subscriptions">Most subscribed</SelectItem>
+          <SelectItem value="new">Most recently published</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  ),
+};

@@ -7,6 +7,7 @@
 @import "./motion.css";
 /* Ligatures, tabular figures, placeholders, hyphenation — see typography.css. */
 @import "./typography.css";
+@import "./native-select.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

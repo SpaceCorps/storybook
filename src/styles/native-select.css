@@ -1,0 +1,27 @@
+/* Keep the native popup and keyboard handling. List boxes, Radix's hidden
+   form controls and selects with a custom affordance keep their own layout.
+   Unlayered so a Tailwind px utility cannot reclaim the arrow's space. */
+@media (forced-colors: none) {
+  select:where(
+    :not([multiple], [aria-hidden="true"], .appearance-none, [data-custom-arrow]):is(
+      :not([size]),
+      [size="0"],
+      [size="1"]
+    )
+  ) {
+    appearance: none;
+    padding-inline-end: 2.25rem;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-size: 1rem 1rem;
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+
+    &:dir(rtl) {
+      background-position: left 0.75rem center;
+    }
+    &:where(.dark, .dark *) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aabbd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+  }
+}
