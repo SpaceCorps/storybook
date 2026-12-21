@@ -282,7 +282,7 @@ describe("a table takes the fill of the raised surface that hosts it", () => {
     });
   const surfaceOf = () => document.querySelector('[data-slot="data-table-surface"]')!;
 
-  it("Dialog: an embedded table follows the panel, a bordered one keeps the page colour", () => {
+  it("Dialog: an embedded table follows the panel, a bordered one keeps the page colour", async () => {
     const dialog = (variant: "bordered" | "embedded") =>
       createElement(
         Dialog,
@@ -303,6 +303,8 @@ describe("a table takes the fill of the raised surface that hosts it", () => {
     const embedded = render(dialog("embedded"));
     expect(surfaceFor(surfaceOf())).toBe("var(--popover)");
     embedded.unmount();
+    // The leaving dialog leaves a copy for its exit, removed in a microtask.
+    await Promise.resolve();
 
     // A bordered table is a box of its own, so inside a raised panel it is a recessed inset by design.
     render(dialog("bordered"));

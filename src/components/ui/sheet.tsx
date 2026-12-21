@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 
 import { CardContentLayoutReset } from "@/components/ui/card-flush-context";
 import { FieldReset } from "@/components/ui/field";
+import { useOverlayExit } from "@/lib/overlay-exit";
 import { cn } from "@/lib/utils";
 import { useReturnFocus } from "@/hooks/use-return-focus";
 import { overlayCloseVariant, overlayVariant } from "./overlay-variant";
@@ -84,14 +85,17 @@ const SheetContent = React.forwardRef<
       focusFirstField: true,
       forwardedRef: ref,
     });
+    // A sheet that a view takes out of the tree while it is open still slides out.
+    const exit = useOverlayExit();
     return (
       // Above the portal, not around the children: with `asChild` Radix needs to see one element.
       <FieldReset>
         <CardContentLayoutReset>
           <SheetPortal>
-            <SheetOverlay />
+            <SheetOverlay {...exit} />
             <SheetPrimitive.Content
               ref={focus.ref}
+              {...exit}
               asChild={asChild}
               className={cn(
                 sheetVariant({ side }),

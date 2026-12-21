@@ -1,0 +1,407 @@
+/*
+ * Motion system, ported from the Recruiting Rewards storybook (interaction.css, utilities.css).
+ * Nothing a person triggers runs longer than 200 ms, and an exit is never slower than the enter it
+ * undoes. `instant` is a press going down, `quick` every exit, `fast` hover, colour, a press coming
+ * back and an overlay entering, `base` the cap (an expand opening, a sheet sliding in).
+ *
+ * The one reduced-motion switch: durations become 1 ms and not 0 (and never `animation: none`), so an
+ * animation still ends and Radix's Presence, which waits for `animationend`, never hangs.
+ */
+
+:where(:root, .dark) {
+  --motion-instant: 80ms;
+  --motion-quick: 120ms;
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-stagger: 20ms;
+  /* Every button shrinks a little under the finger (RioRec feel). A host may set --sc-press-scale: 1 to stay flat. */
+  --motion-press-scale: var(--sc-press-scale, 0.97);
+  --motion-lift: -1px;
+  --motion-enter-distance: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root, .dark) {
+    --motion-instant: 1ms;
+    --motion-quick: 1ms;
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-stagger: 0ms;
+    --motion-press-scale: 1;
+    --motion-lift: 0px;
+    --motion-enter-distance: 0px;
+  }
+}
+
+/* `out-snap` answers a person (starts fast); `in-out-snap` is for what travels; `standard` is colour. */
+@theme static {
+  --ease-out-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-snap: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * Transition recipe for pressable surfaces (adds `filter` and `translate`, which transition-colors
+ * omits). A transition runs on the timing of the state it goes TO, so the resting rule is the way back
+ * (a release, a hover leaving: `--motion-fast`) and `:active` the way down (`--motion-instant`): a
+ * press has moved before the eye looks and lets go a little more gently. Both on the snap curve.
+ * `Button` spells its pressed state in its own class list (1 px down, and the scale the host sets);
+ * this recipe only times it, which is how a change here reaches every Button.
+ */
+@utility transition-pressable {
+  transition-property:
+    color, background-color, border-color, box-shadow, filter, opacity, translate, scale,
+    text-decoration-color;
+  transition-timing-function: var(--ease-out-snap);
+  transition-duration: var(--motion-fast);
+  &:active {
+    transition-duration: var(--motion-instant);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility motion-rotate {
+  transition-property: rotate;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out-snap);
+}
+
+/*
+ * Swapping what a control shows (components/icon-swap.tsx). What is shown and what was shown sit in
+ * ONE grid cell, so the cell is as big as the biggest of them and the control never changes size.
+ * A slot that is off is transparent and a little small (icons), turned a quarter (the rotate
+ * variant) or shifted back half the enter distance (the reveal recipe, for a label that arrives,
+ * with its icon if it has one). Every change is a transition on single properties, so a second
+ * press in the middle of a swap carries on from where the slot is. Time and curve are tokens: 1 ms
+ * and no distance under reduced motion.
+ */
+@utility motion-icon-swap {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  transition-property: opacity, scale, rotate, filter;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-out-snap);
+  &[data-state="off"] {
+    opacity: 0;
+    scale: 0.6;
+    filter: blur(2px);
+  }
+  &[data-state="off"][data-motion="rotate"] {
+    rotate: 90deg;
+    filter: none;
+  }
+  /* A numeral that is not shown holds no text node (components/icon-swap.tsx): it is drawn from its attribute. */
+  &[data-state="off"][data-text]::before {
+    content: attr(data-text);
+  }
+  /* Less motion is less movement, not only less time: the off state keeps its fade and nothing else. */
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="off"],
+    &[data-state="off"][data-motion="rotate"] {
+      scale: 1;
+      rotate: none;
+      filter: none;
+    }
+  }
+}
+
+/*
+ * `press`: the whole of a press, for what is not a `Button` (a tab, a toggle, a chip or a row of a
+ * layout, a sort header): the recipe above plus the pressed state itself, 1 px down and the scale
+ * `--motion-press-scale` (0.97 by default; a host sets `--sc-press-scale: 1` to stay flat). Only
+ * something that can be pressed (a button, a link, a role that acts as one) and is not disabled
+ * moves, so a static row that carries it never shrinks under a text selection. The whole pressed
+ * selector is inside `:where` (the `&` too), so it has no specificity: any class that sets its own
+ * `translate` or `scale` wins, and a button centred with a translate does not jump when pressed.
+ * A person who asks for less motion gets the colour change only (the token makes the scale 1).
+ */
+@utility press {
+  @apply transition-pressable;
+  :where(
+    &:is(button, a[href], summary, [role="button"]):not(:disabled, [aria-disabled="true"]):active
+  ) {
+    scale: var(--motion-press-scale);
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 1px;
+    }
+  }
+}
+
+/*
+ * `press-row`: a row that is clickable as a whole (a line of a list or a table that opens a person, a
+ * job, a reminder, a client; a card that opens a client), going the pixel when it is pressed and
+ * settling back on the recipe's two times. It never scales: a wide surface that shrank would pull its
+ * edges in from under the pointer. It goes down when the press is on the row itself, on its cover
+ * (`row-cover`) or on text in it, and does not when the press is on another control inside it (a
+ * tick, a menu button, a field): that control is what moves, never both. Only for a row that a
+ * press opens as a whole: a row that is a container, or that opens by its name alone, does not
+ * carry it. A person who asks for less motion gets no movement at all. The timing is written with
+ * `&&`, because a `TableRow` has its own `transition-colors` that would otherwise replace it (the
+ * row would snap); the pressed state is inside `:where`, so a class that sets its own `translate`
+ * wins. A press by the keyboard (Space held on the cover) is `:active` on the cover alone and never
+ * on the row, so the row also goes down for `:has(.row-cover:active)`.
+ *
+ * A moved box is scrollable overflow. The last row of a table is flush with the bottom of its scroll
+ * box (`Table`, `overflow: auto`), so its pixel made the box 1 px taller than itself, drew a vertical
+ * scroll bar for as long as the press lasted and pushed the whole table in by the width of the bar
+ * (measured on the Jobs page: the table 10 px narrower with the default bar of headless Chromium,
+ * 15 px on Windows). Moving the cells instead of the row does not draw it, but a moved cell is the
+ * containing block of the cover's `::after`, which falls back to the cell the title is in: a press
+ * on another cell of the row is then on the cell and not on the cover. So the scroll box of a table
+ * that has such rows does not scroll up and down: a box that gives it up only while a row is pressed
+ * draws the bar again while the row settles back. A table that scrolls up and down inside a height
+ * of its own keeps plain rows.
+ */
+@utility press-row {
+  && {
+    @apply transition-pressable;
+  }
+  &&:has(.row-cover:active) {
+    transition-duration: var(--motion-instant);
+  }
+  :where(
+    &:not([aria-disabled="true"]):active:not(
+        :has(
+          :is(
+              button,
+              a[href],
+              summary,
+              [role="button"],
+              input,
+              select,
+              textarea,
+              [contenteditable]
+            ):not(.row-cover):active
+        )
+      ),
+    &:not([aria-disabled="true"]):has(.row-cover:active)
+  ) {
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 1px;
+    }
+  }
+  [data-slot="table-scroll"]:has(&) {
+    overflow-y: hidden;
+  }
+}
+
+/*
+ * `row-cover`: the one control of a row that makes the whole row its click area, a link or a button
+ * (the name of a person, the title of a job) whose `::after` is stretched over the row, so a press
+ * anywhere on the row is a press on it. The row carries `press-row` and goes down for it; the cover
+ * itself never moves, scales or dims while it is pressed. A pressed `Button` does all three
+ * (`translate`, `scale`, `filter`), and each of them makes it the containing block of its own
+ * `::after`: for as long as it was pressed the stretched area fell back to the size of the title, so
+ * the release anywhere else on the row landed outside it and opened nothing (measured on the
+ * Reminders page: a press held 100 ms, 120 px from the title). The cover's own pressed look is its
+ * colour. A cover that is a `Button` is also `static` (a class of its own: the Button's `relative`
+ * would make the `::after` the size of the title), so the row it sits in is the box it fills.
+ */
+@utility row-cover {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:active {
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+  }
+}
+
+@utility motion-reveal-x {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  column-gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-out-snap);
+  /* A mark in front of the words shrinks and blurs with them, as an icon on its own does. */
+  & > svg {
+    transition-property: scale, filter;
+    transition-duration: var(--motion-quick);
+    transition-timing-function: var(--ease-out-snap);
+  }
+  &[data-state="off"] {
+    opacity: 0;
+    translate: calc(var(--motion-enter-distance) / -2) 0;
+  }
+  &[data-state="off"] > svg {
+    scale: 0.6;
+    filter: blur(2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="off"] > svg {
+      scale: 1;
+      filter: none;
+    }
+  }
+  /* A label that is not shown holds no text node (components/icon-swap.tsx): it is drawn from its attribute, after its mark, so it still takes its room. */
+  &[data-state="off"]::after {
+    content: attr(data-text);
+  }
+  /* A label whose room is not held leaves the flow while it fades out (the control is as narrow as the labels that are held). */
+  &[data-state="off"][data-hold="false"] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+}
+
+/*
+ * A figure whose digits roll (components/animated-number.tsx). A word of it with a digit has two
+ * layers. The value is the word itself, real text in the line: it alone gives the width and the line
+ * breaks, and it is what a person selects and copies. Its ink is clear, so what is seen is the layer
+ * under it, the drawing: generated content out of the flow, which takes no pointer and no selection.
+ * The value is painted over the drawing, so a selection or a find shows as it does on any text.
+ *
+ * A digit of the drawing is a cell one line high; the invisible "0" in it gives it the width of a
+ * tabular figure and the baseline of the text around it, and its strip of 0 to 9 sits over it and is
+ * moved up by `--n` lines. The move is a transition on `translate`, so a change after the first paint
+ * rolls and a mount does not, and one in the middle of a roll goes on from where the strip is. The
+ * three digits at the right wait one stagger step each (`--i`); every time is a token, so under
+ * reduced motion it is 1 ms and the step is 0.
+ */
+@utility number-roll {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* A word of the figure: the line breaks at a space, as it does in plain text, never inside a word. */
+@utility number-roll-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+@utility number-roll-value {
+  position: relative;
+  color: transparent;
+  /* Firefox may keep a clear ink in a selection, so it is told the system pair. Others do this alone. */
+  @supports (-moz-appearance: none) {
+    &::selection {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* Forced colors repaint all text: the value is then the one thing drawn. */
+  @media (forced-colors: active) {
+    color: inherit;
+  }
+}
+@utility number-roll-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+@utility number-roll-digit {
+  position: relative;
+  display: inline-block;
+  /* The cell is cut where it ends and is no place to move around in: the nine lines of the strip
+     under it add nothing to the area that a tab bar, a pill group, a panel or the page can be
+     moved over, and it keeps its baseline. */
+  overflow: clip;
+  &::before {
+    content: "0";
+    visibility: hidden;
+  }
+}
+@utility number-roll-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  translate: 0 calc(var(--n, 0) * -1lh);
+  transition-property: translate;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-out-snap);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+  &::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  }
+}
+@utility number-roll-text {
+  &::before {
+    content: attr(data-text);
+  }
+}
+
+/*
+ * Blocks that expand (`Collapsible`, `Accordion`): open in `--motion-base`, close in `--motion-fast`,
+ * height and opacity. The padding goes on an element inside the content, not on the box itself.
+ */
+@theme static {
+  --animate-collapsible-down: collapsible-down var(--motion-base) var(--ease-out-snap);
+  --animate-collapsible-up: collapsible-up var(--motion-fast) var(--ease-out-snap) forwards;
+  --animate-accordion-down: accordion-down var(--motion-base) var(--ease-out-snap);
+  --animate-accordion-up: accordion-up var(--motion-fast) var(--ease-out-snap) forwards;
+
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      overflow: hidden;
+    }
+  }
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height);
+      overflow: hidden;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+/*
+ * A dialog arrives as a fade and half the enter distance (4 px) of rise, in `--motion-fast`, and
+ * leaves the same way in `--motion-quick`: an exit is never slower than the enter it undoes. The
+ * move is a `transform`, so it adds to the `translate` that centres the panel. Under reduced motion
+ * the tokens make it 1 ms with no distance, and the animation still ends (Radix waits for it).
+ */
+@theme static {
+  --animate-dialog-in: dialog-in var(--motion-fast) var(--ease-out-snap);
+  --animate-dialog-out: dialog-out var(--motion-quick) var(--ease-out-snap) forwards;
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-enter-distance) / 2));
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-enter-distance) / 2));
+    }
+  }
+}
+
+/* Content that takes the place of a `Skeleton` fades in instead of popping (1 ms under reduced motion). */
+@theme static {
+  --animate-fade-in: motion-fade-in var(--motion-fast) var(--ease-standard);
+
+  @keyframes motion-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

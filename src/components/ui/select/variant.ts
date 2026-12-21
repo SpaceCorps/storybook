@@ -34,7 +34,7 @@ export const selectMultiTriggerVariant = cva(selectTriggerBase, {
 
 /** Clear, loading, invalid, and chevron cluster at the end of select triggers. */
 export const selectTriggerEndActionsVariant = cva(
-  "flex items-center gap-1 shrink-0 ml-auto px-1 pointer-events-none",
+  "flex items-center gap-1 shrink-0 ms-auto ps-2 pointer-events-none",
 );
 
 /** @deprecated Prefer {@link selectSingleTriggerVariant}. */

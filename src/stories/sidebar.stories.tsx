@@ -957,6 +957,13 @@ export const CompactRailTransition: StoryObj = {
         const rail = measureRail(canvasElement);
         near(rail.gapBox.width, rail.panelBox.width, 0.5, `The gap and the rail at ${fraction}`);
         near(rail.mainBox.left, rail.gapBox.right, 0.5, `The island's edge at ${fraction}`);
+        const icon = canvasElement.querySelector('[data-sidebar="menu-button"] svg');
+        check(!!icon, "No navigation icon");
+        const box = icon.getBoundingClientRect();
+        check(
+          box.left >= rail.panelBox.left && box.right <= rail.panelBox.right,
+          `Navigation icon leaves the rail at ${fraction}`,
+        );
         widths.push(rail.panelBox.width);
       }
       check(

@@ -52,7 +52,10 @@ describe("Tabs component", () => {
     const tab = screen.getByRole("tab", { name: "B" });
     expect(tab.className).toContain("hover:bg-foreground/5");
     expect(tab.className).toContain("hover:text-foreground");
-    expect(tab.className).toContain("data-[state=active]:bg-foreground/10");
+    // The same 10% tint, unless the list's sliding highlight stands in for it (`--tabs-active-tint`).
+    expect(tab.className).toContain(
+      "data-[state=active]:bg-[var(--tabs-active-tint,color-mix(in_oklab,var(--foreground)_10%,transparent))]",
+    );
   });
 
   // The border artefact came from `-ml-px -mt-px py-2` on a tab taller than the list's content box.

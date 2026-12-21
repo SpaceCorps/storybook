@@ -1,246 +1,123 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, userEvent, within } from "@storybook/test";
+import { Check, Plus } from "lucide-react";
+import { useState } from "react";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { LabelSwap } from "@/components/ui/icon-swap";
+import { typeScale } from "@/components/ui/type-scale";
+import { cn } from "@/lib/utils";
+
+const specimens = {
+  display: "Launch day",
+  heading: "Project overview",
+  section: "Recent activity",
+  title: "Design review",
+  body: "Alex shared the latest prototype with the team.",
+  label: "Send invitation",
+  caption: "Updated 12 minutes ago",
+  numeric: "12,348.90",
+  code: "src/components/ui",
+} satisfies Record<keyof typeof typeScale, string>;
 
 function TypographyShowcase() {
-  const alphabetUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const alphabetLower = "abcdefghijklmnopqrstuvwxyz";
-  const numbersSymbols = "0123456789 !@#$%^&*()_+-=[]{}|;':\",./<>?";
-
-  const sansWeights = [
-    { weight: "400", name: "Regular", className: "font-normal" },
-    { weight: "500", name: "Medium", className: "font-medium" },
-    { weight: "600", name: "SemiBold", className: "font-semibold" },
-    { weight: "700", name: "Bold", className: "font-bold" },
-  ];
-
-  const monoWeights = [
-    { weight: "400", name: "Regular", className: "font-normal" },
-    { weight: "500", name: "Medium", className: "font-medium" },
-    { weight: "600", name: "SemiBold", className: "font-semibold" },
-    { weight: "700", name: "Bold", className: "font-bold" },
-  ];
-
+  const [following, setFollowing] = useState(false);
   return (
-    <div className="space-y-10 p-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold font-sans tracking-tight">Typography Showcase</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Bundled Geist and Geist Mono font assets across standard typographic weights and tokens.
+    <main className="mx-auto max-w-3xl space-y-8 py-4">
+      <header className="space-y-2">
+        <h1 className={typeScale.display}>Typography</h1>
+        <p className={cn(typeScale.body, "text-muted-foreground")}>
+          Geist for the interface, Geist Mono for code and paths.
         </p>
-      </div>
-
-      {/* Geist Sans Section */}
-      <section className="space-y-6">
-        <div className="border-b pb-2">
-          <h2 className="text-xl font-semibold font-sans">Geist Sans</h2>
-          <p className="text-xs text-muted-foreground">
-            Modern neo-grotesque sans-serif typeface optimized for UI clarity and reading comfort.
-          </p>
+      </header>
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="space-y-1">
+          <CardTitle>Release notes</CardTitle>
+          <CardDescription>
+            <AnimatedNumber value={following ? 128 : 127} /> followers
+          </CardDescription>
         </div>
-
-        <div className="space-y-4 font-sans">
-          {sansWeights.map(({ weight, name, className }) => (
-            <div
-              key={weight}
-              className="p-4 rounded-box border bg-card text-card-foreground space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-muted-foreground">
-                  Geist Sans {weight} ({name})
-                </span>
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                  font-{name.toLowerCase()} / {weight}
-                </span>
-              </div>
-              <p className={`text-2xl ${className}`}>
-                The quick brown fox jumps over the lazy dog.
-              </p>
-              <div className="text-xs tracking-wider text-muted-foreground space-y-1">
-                <div>{alphabetUpper}</div>
-                <div>{alphabetLower}</div>
-                <div>{numbersSymbols}</div>
-              </div>
+        <Button
+          aria-pressed={following}
+          variant={following ? "secondary" : "default"}
+          onClick={() => setFollowing(!following)}
+        >
+          <LabelSwap
+            state={following ? "on" : "off"}
+            labels={{ off: "Follow", on: "Following" }}
+            icons={{ off: <Plus />, on: <Check /> }}
+          />
+        </Button>
+      </Card>
+      <section>
+        <h2 className={cn(typeScale.section, "mb-2")}>Interface roles</h2>
+        <dl className="divide-y border-y">
+          {Object.entries(typeScale).map(([role, classes]) => (
+            <div key={role} className="grid items-center gap-2 py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className={cn(typeScale.code, "text-muted-foreground")}>typeScale.{role}</dt>
+              <dd className={cn(classes, "min-w-0 wrap-anywhere")}>
+                {specimens[role as keyof typeof specimens]}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
-
-      {/* Geist Mono Section */}
-      <section className="space-y-6">
-        <div className="border-b pb-2">
-          <h2 className="text-xl font-semibold font-sans">Geist Mono</h2>
-          <p className="text-xs text-muted-foreground">
-            Engineered monospace typeface with crisp tabular figures and syntax legibility.
-          </p>
-        </div>
-
-        <div className="space-y-4 font-mono">
-          {monoWeights.map(({ weight, name, className }) => (
-            <div
-              key={weight}
-              className="p-4 rounded-box border bg-card text-card-foreground space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-muted-foreground">
-                  Geist Mono {weight} ({name})
-                </span>
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                  font-{name.toLowerCase()} / {weight}
-                </span>
-              </div>
-              <pre className={`text-sm ${className} bg-muted/40 p-3 rounded-field overflow-x-auto`}>
-                {`function calculateMetrics(records: MetricRecord[]): Result {
-  const sum = records.reduce((acc, r) => acc + r.value, 0);
-  return { count: records.length, sum, avg: (sum / records.length).toFixed(2) };
-}`}
-              </pre>
-              <div className="flex items-center gap-6 text-xs tabular-nums text-muted-foreground">
-                <span>Tabular numerals: 0123456789</span>
-                <span>Hex: 0xDEADBEEF</span>
-                <span>SHA: 44a0b3ef...</span>
-              </div>
+      <section className="space-y-4">
+        <h2 className={typeScale.section}>Variable weights</h2>
+        {[400, 500, 600, 700].map((weight) => (
+          <div key={weight} className="grid gap-1 sm:grid-cols-[10rem_1fr]">
+            <span className={cn(typeScale.code, "text-muted-foreground")}>{weight}</span>
+            <div style={{ fontWeight: weight }} className="space-y-1">
+              <p>Ångström · Zürich · São Paulo · 0123456789</p>
+              <p className="font-mono text-sm">Aa Bb gq Il1 O0 0123456789</p>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </section>
-
-      {/* Type Scale & Hierarchy Comparison */}
-      <section className="space-y-6">
-        <div className="border-b pb-2">
-          <h2 className="text-xl font-semibold font-sans">Type Scale & Hierarchy</h2>
-          <p className="text-xs text-muted-foreground">
-            Comparisons of headings, body, labels, and code tokens under the active theme.
-          </p>
-        </div>
-
-        <div className="p-6 rounded-box border bg-card text-card-foreground space-y-6">
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              H1 / text-3xl font-bold font-sans
-            </span>
-            <h1 className="text-3xl font-bold font-sans">Autonomous Plan Orchestration</h1>
-          </div>
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              H2 / text-2xl font-semibold font-sans
-            </span>
-            <h2 className="text-2xl font-semibold font-sans">
-              Task Intake and Verification Pipeline
-            </h2>
-          </div>
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              H3 / text-lg font-medium font-sans
-            </span>
-            <h3 className="text-lg font-medium font-sans">Isolated Git Worktrees & Testing</h3>
-          </div>
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              Body / text-sm font-normal font-sans
-            </span>
-            <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-              Plans execute in isolated git worktrees, ensuring that the original repository
-              checkouts remain clean. All verification stages gate progress before a pull request is
-              generated.
-            </p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              Label / text-xs font-medium font-sans
-            </span>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Verification Status: All Checks Passing
-            </p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-muted-foreground">
-              Code / text-xs font-mono
-            </span>
-            <code className="text-xs font-mono bg-muted text-muted-foreground px-2 py-1 rounded-selector inline-block">
-              workbench job status 00398 --message="Verifying typography"
-            </code>
-          </div>
-        </div>
-      </section>
-
-      {/* Theme Comparison */}
-      <section className="space-y-6">
-        <div className="border-b pb-2">
-          <h2 className="text-xl font-semibold font-sans">Side-by-Side Theme Comparison</h2>
-          <p className="text-xs text-muted-foreground">
-            Visual specimen comparing typography rendering in explicit light and dark containers.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-6 rounded-box border border-border bg-background text-foreground space-y-4">
-            <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-              Light Theme Specimen
-            </div>
-            <h3 className="text-lg font-bold font-sans">Geist Sans in Light Mode</h3>
-            <p className="text-sm text-muted-foreground font-sans leading-relaxed">
-              Crisp readability and uniform optical weight across varying screen densities and
-              browser platforms.
-            </p>
-            <div className="p-3 bg-muted rounded-field font-mono text-xs text-foreground">
-              const fontSans = "Geist";
-            </div>
-          </div>
-
-          <div className="dark p-6 rounded-box border border-border bg-background text-foreground space-y-4">
-            <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-              Dark Theme Specimen
-            </div>
-            <h3 className="text-lg font-bold font-sans">Geist Sans in Dark Mode</h3>
-            <p className="text-sm text-muted-foreground font-sans leading-relaxed">
-              Anti-aliasing consistency preventing text bloat or wash-out on dark backgrounds.
-            </p>
-            <div className="p-3 bg-muted border border-border rounded-field font-mono text-xs text-foreground">
-              const fontSans = "Geist";
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    </main>
   );
 }
 
-const meta: Meta = {
+const meta: Meta<typeof TypographyShowcase> = {
   title: "Foundation/Typography",
   component: TypographyShowcase,
-  parameters: {
-    layout: "fullscreen",
-  },
+  parameters: { layout: "fullscreen" },
 };
-
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => <TypographyShowcase />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Follow" });
+    const doc = canvasElement.ownerDocument;
+    for (const family of ["Geist Variable", "Geist Mono Variable"]) {
+      // check() also succeeds when the family isn't registered and the browser falls back.
+      const faces = await doc.fonts.load(`500 14px "${family}"`, "Aa");
+      await expect(faces.length).toBeGreaterThan(0);
+    }
+    await doc.fonts.ready;
+    const width = button.getBoundingClientRect().width;
+    await userEvent.click(button);
+    await expect(button).toHaveAccessibleName("Following");
+    await expect(button.getBoundingClientRect().width).toBe(width);
+    await userEvent.click(button);
+    await expect(button).toHaveAccessibleName("Follow");
+  },
 };
 
 export const DarkMode: Story = {
-  parameters: {
-    globals: {
-      theme: "dark",
-    },
+  globals: { theme: "dark" },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.ownerDocument.documentElement.classList.contains("dark")).toBe(true);
   },
-  render: () => (
-    <div className="dark bg-background text-foreground min-h-screen">
-      <TypographyShowcase />
-    </div>
-  ),
 };
-
 export const LightMode: Story = {
-  parameters: {
-    globals: {
-      theme: "light",
-    },
+  globals: { theme: "light" },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.ownerDocument.documentElement.classList.contains("dark")).toBe(
+      false,
+    );
   },
-  render: () => (
-    <div className="bg-background text-foreground min-h-screen">
-      <TypographyShowcase />
-    </div>
-  ),
 };

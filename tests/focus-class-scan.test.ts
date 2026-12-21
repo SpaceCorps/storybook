@@ -358,12 +358,6 @@ const ALLOWLIST: readonly AllowEntry[] = [
     token: "outline-hidden",
     reason: "This belongs to the isDragging state, whose ring is meant to be on while it applies.",
   },
-  {
-    file: "src/components/ui/input/text-input-variant.ts",
-    token: "outline-hidden",
-    reason:
-      "A state class of the field frame (focused); whether the frame draws a ring is decided elsewhere in the function and was not reviewed here.",
-  },
 ];
 
 /**

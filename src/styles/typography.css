@@ -1,0 +1,104 @@
+/*
+ * Keep line breaks stable while Geist loads. Arial widths fitted in Chromium on Windows
+ * across 54 short UI strings at 16px per weight. The vertical overrides are Geist's
+ * hhea ascent and descent (1005 and 295 per 1000 units) divided by each size adjustment.
+ */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  font-weight: 400;
+  size-adjust: 102.64%;
+  ascent-override: 97.91%;
+  descent-override: 28.74%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  font-weight: 500;
+  size-adjust: 105.27%;
+  ascent-override: 95.46%;
+  descent-override: 28.02%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold");
+  font-weight: 600;
+  size-adjust: 100.82%;
+  ascent-override: 99.69%;
+  descent-override: 29.26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold");
+  font-weight: 700;
+  size-adjust: 103.26%;
+  ascent-override: 97.32%;
+  descent-override: 28.57%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  /* No ligatures: a person's "->", "<-", "(c)" or "<3" must stay what they typed, at every size. */
+  body {
+    font-variant-ligatures: none;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(p, li, dd, blockquote, figcaption) {
+    text-wrap: pretty;
+  }
+
+  :where(button, input, textarea, select) {
+    font-variant-ligatures: inherit;
+  }
+
+  /* Figures line up where they are compared: counts, times, table cells, badges, pagers. */
+  :where(
+    td,
+    th,
+    [role="gridcell"],
+    [role="columnheader"],
+    time,
+    kbd,
+    [data-numeric],
+    [data-slot="badge"]
+  ) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * A placeholder is the field's own text in a quieter ink: the field's size and line height (the
+   * browser's own pseudo-element can fall back to 13 px), at least 4.5:1 on a surface.
+   */
+  :where(input, textarea)::placeholder {
+    font-size: inherit;
+    line-height: inherit;
+    opacity: 1;
+  }
+
+  /*
+   * Compounds hyphenate at dictionary points in running prose only. A name, a heading, a badge, a
+   * button, a tab, a label or a table cell never breaks inside a word: it wraps whole or is cut
+   * with an ellipsis.
+   */
+  :where(p, blockquote, figcaption, dd) {
+    hyphens: auto;
+  }
+  :where(h1, h2, h3, h4, h5, h6, td, th, button, label, [role="tab"]) {
+    hyphens: manual;
+  }
+  :where(h1, h2, h3, h4, h5, h6, td, th, button, label, [role="tab"])
+    :where(p, li, dd, blockquote, figcaption) {
+    hyphens: manual;
+  }
+
+  /* Headings balance their lines instead of leaving one orphaned word. */
+  :where(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+}

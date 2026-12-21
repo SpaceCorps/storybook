@@ -3,7 +3,9 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { CardContentLayoutReset } from "@/components/ui/card-flush-context";
 import { FieldReset } from "@/components/ui/field";
+import { useOverlayExit } from "@/lib/overlay-exit";
 import { cn } from "@/lib/utils";
+import { typeScale } from "@/components/ui/type-scale";
 import { useReturnFocus } from "@/hooks/use-return-focus";
 import { overlayVariant } from "./overlay-variant";
 import { buttonVariant } from "@/components/ui/button";
@@ -66,14 +68,17 @@ const AlertDialogContent = React.forwardRef<
       fallbackFocusRef,
       forwardedRef: ref,
     });
+    // A question that a view takes out of the tree while it is open still plays its exit.
+    const exit = useOverlayExit();
     return (
       // Above the portal, not around the children: with `asChild` Radix needs to see one element.
       <FieldReset>
         <CardContentLayoutReset>
           <AlertDialogPortal>
-            <AlertDialogOverlay />
+            <AlertDialogOverlay {...exit} />
             <AlertDialogPrimitive.Content
               ref={focus.ref}
+              {...exit}
               asChild={asChild}
               className={cn(
                 "[--sc-data-table-surface:var(--popover)] fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-sm:!w-[calc(100%-2rem)] max-sm:!max-w-[calc(100%-2rem)] sm:w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-popover p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
@@ -110,11 +115,7 @@ const AlertDialogTitle = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Title
-    ref={ref}
-    className={cn("text-lg font-semibold", className)}
-    {...props}
-  />
+  <AlertDialogPrimitive.Title ref={ref} className={cn(typeScale.section, className)} {...props} />
 ));
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName;
 
