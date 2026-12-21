@@ -98,11 +98,25 @@ describe("mobile sidebar drawer", () => {
 
     const drawer = await screen.findByRole("dialog", { name: "Navigation" });
     expect(drawer.getAttribute("data-mobile")).toBe("true");
+    expect(drawer).toHaveAttribute("data-side", "left");
+    expect(drawer.previousElementSibling).toHaveAttribute("data-overlay-exit");
     expect(within(drawer).getByRole("link", { name: "Time" })).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement).toBe(within(drawer).getByRole("link", { name: "Home" })),
     );
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("preserves the opening edge for a right-hand drawer", async () => {
+    const user = userEvent.setup();
+    render(
+      <SidebarProvider>
+        <Sidebar side="right">Tools</Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>,
+    );
+    await user.click(trigger());
+    expect(await screen.findByRole("dialog")).toHaveAttribute("data-side", "right");
   });
 
   it("closes on Escape and hands focus back to the toggle that opened it", async () => {
