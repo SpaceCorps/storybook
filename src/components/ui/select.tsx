@@ -42,6 +42,12 @@ const SelectTrigger = React.forwardRef<
   // well, `form.elements[name]` would be a list of the two and its `.value` would be "".
   const { className, density, children, name: _fieldName, ...rest } = useFieldControl(props);
   const contextDensity = useDensity();
+  // Existing callers can supply a cluster of actions with its own icon.
+  const hasActions = React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement(child) &&
+      (child.type === SelectTriggerEndActions || child.type === SelectPrimitive.Icon),
+  );
   return (
     <SelectPrimitive.Trigger
       ref={ref}
@@ -50,6 +56,7 @@ const SelectTrigger = React.forwardRef<
       {...rest}
     >
       {children}
+      {!hasActions && !props.asChild && <SelectTriggerEndActions />}
     </SelectPrimitive.Trigger>
   );
 });
@@ -62,12 +69,12 @@ const SelectTriggerEndActions = ({
   children?: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn(selectTriggerEndActionsVariant(), className)}>
+  <span className={cn(selectTriggerEndActionsVariant(), className)}>
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="size-4 opacity-50 flex-shrink-0" />
+      <ChevronDown aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
     </SelectPrimitive.Icon>
-  </div>
+  </span>
 );
 SelectTriggerEndActions.displayName = "SelectTriggerEndActions";
 

@@ -678,7 +678,7 @@ const MultipleSelector = React.forwardRef<
                   <ChevronDown
                     aria-hidden="true"
                     className={cn(
-                      "size-4 opacity-50 shrink-0 cursor-pointer pointer-events-auto",
+                      "text-muted-foreground size-4 shrink-0 cursor-pointer pointer-events-auto",
                       disabled && "cursor-not-allowed opacity-50",
                     )}
                     onMouseDown={(e) => e.preventDefault()}
