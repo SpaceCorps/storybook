@@ -327,6 +327,8 @@ const Sidebar = React.forwardRef<
               "flex flex-col gap-0 bg-secondary p-0 text-foreground",
               // Keep header content clear of the drawer's own close button.
               "[&_[data-sidebar=header]]:pr-10",
+              // Without a header the first group would cover the close button, even its hit area.
+              "[&:not(:has([data-sidebar=header]))]:pt-12",
             )}
             style={{ width: SIDEBAR_WIDTH_MOBILE, maxWidth: "85vw" }}
             onOpenAutoFocus={focusCurrentPage}
