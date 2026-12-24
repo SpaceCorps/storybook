@@ -1,12 +1,14 @@
-# SpaceCorps Storybook
+# SpaceCorps Storybook: React component library and design system
 
-> The SpaceCorps design system: React component library, renderers, diagrams, charts, and product widgets — published as `@spacecorps/components` and browsable in Storybook.
+> The SpaceCorps design system: React components, renderers, diagrams, charts, and product widgets — published as `@spacecorps/components` and browsable in Storybook.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue)](https://www.typescriptlang.org/)
 [![Vite+](https://img.shields.io/badge/Vite+-0.3-646CFF)](https://github.com/voidzero/vite-plus)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-38B2AC)](https://tailwindcss.com/)
 [![Storybook](https://img.shields.io/badge/Storybook-8.6-FF4785)](https://storybook.js.org/)
 [![React](https://img.shields.io/badge/React-19.2-61DAFB)](https://react.dev/)
+
+**[Browse the live Storybook](https://storybook.spacecorps.tech)** · [Installation](#installation) · [Architecture](#architecture--subpath-exports) · [Development](#development--quality-gates)
 
 ## Hosted Storybook
 
@@ -15,8 +17,8 @@
 The static Storybook is built from the `main` branch and served by a small nginx container on the
 SpaceCorps Sliplane server (see `Dockerfile` and `deploy/`). Work lands on `development`; merging to
 `main` releases, and Sliplane rebuilds on every push to `main`. The site has no login (the
-`STORYBOOK_*` env vars are no longer used). This replaces the GitHub Pages workflow, which cannot publish
-from a private repo on the free plan.
+`STORYBOOK_*` env vars are no longer used). This replaced an earlier
+GitHub Pages workflow.
 
 Run the same image locally (port 80 in the container):
 
