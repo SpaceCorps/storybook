@@ -21,6 +21,12 @@ export interface DataTableColumnHeaderProps<TRow> extends Omit<
   /** The active sort direction for this column, or `null` when it is not the sorted column. */
   direction?: DataTableSortDirection | null;
   onToggleSort?: (name: string) => void;
+  /** A control after the label, such as the column's filter. */
+  control?: React.ReactNode;
+  /** The handle on the header's edge that resizes the column. */
+  resizer?: React.ReactNode;
+  /** The column has a width a person gave it, which can cut off any label. */
+  resized?: boolean;
 }
 
 function sortActionLabel(label: string, direction: DataTableSortDirection | null): string {
@@ -47,6 +53,9 @@ function DataTableColumnHeaderInner<TRow>(
     sortable = false,
     direction = null,
     onToggleSort,
+    control,
+    resizer,
+    resized = false,
     className,
     style,
     onMouseEnter,
@@ -56,7 +65,7 @@ function DataTableColumnHeaderInner<TRow>(
   ref: React.ForwardedRef<HTMLTableCellElement>,
 ) {
   const label = column.header ?? column.name;
-  const truncates = dataTableCellTruncates(column);
+  const canCutOff = resized || dataTableCellTruncates(column);
 
   // Whether the label was cut off when the pointer came in, for as long as it stays. Not a permanent
   // title: a short label would grow a tooltip that repeats it, and assistive tech would read it out as
@@ -77,11 +86,33 @@ function DataTableColumnHeaderInner<TRow>(
       <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground/80" />
     );
 
+  const text = sortable ? (
+    <button
+      type="button"
+      aria-label={sortActionLabel(label, direction)}
+      onClick={() => onToggleSort?.(column.name)}
+      className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-field font-medium transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+    >
+      <span ref={labelRef} className="truncate">
+        {label}
+      </span>
+      {indicator}
+    </button>
+  ) : (
+    // A block, unlike the label in the button (a flex item, which is blockified): `truncate` does
+    // nothing to an inline box, and the label would run on past the capped cell.
+    <span ref={labelRef} className="block truncate">
+      {label}
+    </span>
+  );
+
   return (
     <TableHead
       ref={ref}
       aria-sort={ariaSortValue(sortable, direction)}
       title={title}
+      // With controls inside, a screen reader would name the column by all of them, on every cell.
+      aria-label={control || resizer ? label : undefined}
       style={{ ...style, width: column.width ?? style?.width }}
       className={cn(
         dataTableCellAlignVariant({ align: column.align ?? "Left" }),
@@ -91,7 +122,7 @@ function DataTableColumnHeaderInner<TRow>(
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         const text = labelRef.current;
-        if (truncates && text) setCutOff(text.scrollWidth > text.clientWidth);
+        if (canCutOff && text) setCutOff(text.scrollWidth > text.clientWidth);
       }}
       onMouseLeave={(event) => {
         onMouseLeave?.(event);
@@ -99,25 +130,15 @@ function DataTableColumnHeaderInner<TRow>(
       }}
       {...props}
     >
-      {sortable ? (
-        <button
-          type="button"
-          aria-label={sortActionLabel(label, direction)}
-          onClick={() => onToggleSort?.(column.name)}
-          className="inline-flex max-w-full items-center gap-1 rounded-field font-medium transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <span ref={labelRef} className="truncate">
-            {label}
-          </span>
-          {indicator}
-        </button>
+      {control ? (
+        <div className="inline-flex max-w-full items-center gap-1 align-middle">
+          {text}
+          {control}
+        </div>
       ) : (
-        // A block, unlike the label in the button (a flex item, which is blockified): `truncate` does
-        // nothing to an inline box, and the label would run on past the capped cell.
-        <span ref={labelRef} className="block truncate">
-          {label}
-        </span>
+        text
       )}
+      {resizer}
     </TableHead>
   );
 }

@@ -667,6 +667,11 @@ const config: TestRunnerConfig = {
     expect.extend({ toMatchImageSnapshot });
   },
   async preVisit(page, _context) {
+    // Every story starts fresh: not with the sidebar or the column widths the last one left.
+    await page.evaluate(() => {
+      document.cookie = "sidebar:state=; path=/; max-age=0";
+      window.localStorage.clear();
+    });
     if (isVisualRun()) {
       return;
     }
