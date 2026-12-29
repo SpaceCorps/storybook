@@ -3,6 +3,8 @@ import { afterEach } from "vite-plus/test";
 
 afterEach(() => {
   cleanup();
+  // The sidebar starts as it was left, which in a test file would be as the last test left it.
+  if (typeof document !== "undefined") document.cookie = "sidebar:state=; path=/; max-age=0";
 });
 
 if (typeof window !== "undefined" && !window.ResizeObserver) {

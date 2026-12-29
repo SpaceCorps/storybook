@@ -29,6 +29,11 @@ export {
   type DataTableRowActionsComponent,
   type DataTableRowActionsProps,
 } from "./data-table-row-actions";
+export { DataTableColumnFilter, type DataTableColumnFilterProps } from "./data-table-column-filter";
+export {
+  DataTableColumnResizer,
+  type DataTableColumnResizerProps,
+} from "./data-table-column-resizer";
 export { DataTableToolbar, type DataTableToolbarProps } from "./data-table-toolbar";
 
 export type {
@@ -36,6 +41,8 @@ export type {
   DataTableCellCommitEvent,
   DataTableColumn,
   DataTableColumnVisibility,
+  DataTableColumnWidths,
+  DataTableFilters,
   DataTableRowAction,
   DataTableRowActionEvent,
   DataTableSort,
@@ -76,6 +83,21 @@ export {
   type UseColumnVisibilityOptions,
   type UseColumnVisibilityResult,
 } from "./use-column-visibility";
+export {
+  filterRows,
+  getFilterOptions,
+  getFilterText,
+  useDataTableFilter,
+  type UseDataTableFilterOptions,
+  type UseDataTableFilterResult,
+} from "./use-data-table-filter";
+export {
+  DATA_TABLE_MAX_COLUMN_WIDTH,
+  DATA_TABLE_MIN_COLUMN_WIDTH,
+  useColumnWidths,
+  type UseColumnWidthsOptions,
+  type UseColumnWidthsResult,
+} from "./use-column-widths";
 export {
   useDataTablePagination,
   type UseDataTablePaginationOptions,

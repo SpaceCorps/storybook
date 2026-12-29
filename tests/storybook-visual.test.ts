@@ -114,6 +114,7 @@ function createPage(order: string[]) {
         );
         return Promise.resolve();
       }),
+      evaluate: vi.fn().mockResolvedValue(undefined),
       waitForTimeout: vi.fn().mockResolvedValue(undefined),
       $: vi.fn().mockImplementation((selector: string) => {
         order.push(`$:${selector}`);
