@@ -1138,7 +1138,9 @@ function DataTableInner<TRow>(
             ? // The card's own border frames the table; the divider only separates it from the
               // card header above.
               cardLayout === "flush" && "border-t border-border"
-            : "rounded-box border border-border bg-background [--sc-data-table-surface:var(--background)]",
+            : // Clipped to the rounded border: the header's opaque fill and a last row's hover are square
+              // and would paint over the corners. `clip`, not `hidden`, so this adds no scroll container.
+              "overflow-clip rounded-box border border-border bg-background [--sc-data-table-surface:var(--background)]",
         )}
       >
         {caption && showCaption ? (
