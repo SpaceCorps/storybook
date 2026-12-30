@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- `DataTable` and a `Table` placed straight in a `Card`: header and row fills no longer paint over the rounded corners of the border.
+
 ## 0.4.0
 
 - `DataTable`: columns can be resized by dragging the edge of their header (or with the arrow keys on it), in every table. `storageKey` remembers the widths in the browser; `resizable={false}` turns it off.

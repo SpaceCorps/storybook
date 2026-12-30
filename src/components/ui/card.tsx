@@ -20,6 +20,10 @@ const Card = React.forwardRef<
       // lets one wide child (a table) stretch the card past its track and squeeze its siblings. A
       // card that should instead grow to its content opts back in with `min-w-fit`.
       "min-w-0 rounded-box border bg-card text-card-foreground shadow",
+      // A table placed straight in the card paints its rows' hover up to its square corners, over the
+      // card's rounded border. Its own scroll wrapper already clips, so it only needs the radius.
+      "[&>[data-slot=table-container]:first-child]:rounded-t-[calc(var(--radius-boxes)-1px)]",
+      "[&>[data-slot=table-container]:last-child]:rounded-b-[calc(var(--radius-boxes)-1px)]",
       disabled && "opacity-50 cursor-not-allowed",
       className,
     )}
