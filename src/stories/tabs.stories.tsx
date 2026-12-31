@@ -884,7 +884,8 @@ export const Workspace: StoryObj<typeof Tabs> = {
     const actions = canvas.getByRole("button", { name: "Actions" });
     await userEvent.click(actions);
     const menu = await body.findByRole("menu");
-    await expect(menu).toBeVisible();
+    // The portal mounts at zero opacity before the entrance transition starts.
+    await waitFor(() => expect(menu).toBeVisible());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body.queryByRole("menu", { hidden: true })).not.toBeInTheDocument());
     await waitFor(() => expect(canvasElement).not.toHaveAttribute("aria-hidden", "true"));
