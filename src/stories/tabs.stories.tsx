@@ -899,7 +899,7 @@ export const Workspace: StoryObj<typeof Tabs> = {
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Contact details</CardTitle>
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button>Actions</Button>
             </DropdownMenuTrigger>
