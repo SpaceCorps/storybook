@@ -414,7 +414,7 @@ describe("a Multiselect keeps the control edge of the field it sits beside", () 
 });
 
 describe("translucent edge tokens are never used as an opaque fill", () => {
-  // --border and --input are color-mix() recipes at 16% and 42-54% alpha now. As a line that is the
+  // --border and --input are color-mix() recipes at 14% and 38-46% alpha now. As a line that is the
   // point; as a background it lets the page through, and text on it loses contrast. The devtools label
   // and dialog were exactly that: `background: var(--input)`.
   const stylesheets = sourceFiles(SRC, [".css"]);

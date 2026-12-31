@@ -20,21 +20,21 @@
 }
 
 :root {
-  --background: #eef1ee;
-  --foreground: #1f2b28;
-  --card: #fdfdfc;
-  --card-foreground: #1f2b28;
-  --popover: #fdfdfc;
-  --popover-foreground: #1f2b28;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
   --primary: #2c4039;
   --primary-foreground: #f8f9f7;
-  --secondary: #e1e4df;
-  --secondary-foreground: #1f2b28;
-  --muted: #e6ebe7;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
   --muted-foreground: #4f5e59;
-  --accent: #dbe4e2;
-  --accent-foreground: #1f2b28;
-  --destructive: #e33a3a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #ef4444;
   --destructive-foreground: #000000;
   --success: #22c55e;
   --success-foreground: #000000;
@@ -139,10 +139,10 @@
   --toolbox: #38363a;
   /* Borders are derived from the foreground rather than fixed greys, so they follow whatever the
    * surface is: a fixed #27272a was the same hex as the dark secondary, muted and accent fills and
-   * disappeared (1.00:1) against all of them, while a foreground tint remains visible.
+   * disappeared (1.00:1) against all of them, while 14% of the foreground still reads there (1.55:1).
    * Two tiers. --border is the soft structural line (cards, tables, separators). --input is the edge
-   * of a form control, which WCAG 1.4.11 wants at 3:1 against its surroundings; 54% here and 42% in
-   * dark maintain that contrast on the page, card, muted and hover fills. A text
+   * of a form control, which WCAG 1.4.11 wants at 3:1 against its surroundings; 46% here and 38% in
+   * dark are the smallest round values that clear it on the page, card, muted and hover fills. A text
    * box drawn by a component's own stylesheet, not through Tailwind's border-input, has to name
    * var(--input) itself: `border: 1px solid var(--border)` is the soft tier.
    *
@@ -151,8 +151,8 @@
    * finished colour, so a .dark subtree inside a light page would keep the page's border. (A light
    * subtree inside a dark page has to redeclare them the same way.) The value read back from JS is
    * the color-mix text, not a colour a canvas library can parse; see ThemeColors. */
-  --border: color-mix(in oklab, var(--foreground) 16%, transparent);
-  --input: color-mix(in oklab, var(--foreground) 54%, transparent);
+  --border: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --input: color-mix(in oklab, var(--foreground) 46%, transparent);
   --ring: #2c4039;
   --radius: 0.75rem;
   --radius-boxes: 0.875rem;
@@ -165,32 +165,33 @@
     "Albert Sans", "Geist Variable", "Geist", "Geist Sans", "Geist Fallback", -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", monospace;
-  --sidebar-background: #f8f9f7;
-  --sidebar-foreground: #1f2b28;
+  --sidebar-background: #ffffff;
+  --sidebar-foreground: #3f3f46;
   --sidebar-primary: #2c4039;
   --sidebar-primary-foreground: #f8f9f7;
-  --sidebar-accent: #dbe4e2;
-  --sidebar-accent-foreground: #1f2b28;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #18181b;
   --sidebar-border: var(--border);
   --sidebar-ring: #2c4039;
 }
 
 .dark {
-  --background: #15211e;
-  --foreground: #f8f9f7;
-  /* Raised surfaces remain distinct when dark mode flattens their shadows. */
-  --card: #22342e;
-  --card-foreground: #f8f9f7;
-  --popover: #22342e;
-  --popover-foreground: #f8f9f7;
+  --background: #09090b;
+  --foreground: #fafafa;
+  /* One step above the page (1.05:1), so a card or popover reads as raised even though dark mode
+   * flattens its shadows. Muted text on it is 7.4:1, so the lift costs no text contrast. */
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
   --primary: #dcebe3;
   --primary-foreground: #182820;
-  --secondary: #303f39;
-  --secondary-foreground: #f8f9f7;
-  --muted: #283d36;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
   --muted-foreground: #c0cec8;
-  --accent: #324b43;
-  --accent-foreground: #f8f9f7;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
   --destructive: #7f1d1d;
   --destructive-foreground: #fafafa;
   --success: #15803d;
@@ -271,16 +272,16 @@
 
   /* Misc framework tokens */
   --toolbox: #edeaf1;
-  /* Declared again for the reason given on the :root pair; 42% is the dark counterpart of 54%. */
-  --border: color-mix(in oklab, var(--foreground) 16%, transparent);
-  --input: color-mix(in oklab, var(--foreground) 42%, transparent);
+  /* Declared again for the reason given on the :root pair; 38% is the dark counterpart of 46%. */
+  --border: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --input: color-mix(in oklab, var(--foreground) 38%, transparent);
   --ring: #dcebe3;
-  --sidebar-background: #1d2b27;
-  --sidebar-foreground: #f8f9f7;
+  --sidebar-background: #18181b;
+  --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #dcebe3;
   --sidebar-primary-foreground: #182820;
-  --sidebar-accent: #324b43;
-  --sidebar-accent-foreground: #f8f9f7;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: var(--border);
   --sidebar-ring: #dcebe3;
 }

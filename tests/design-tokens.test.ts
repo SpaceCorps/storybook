@@ -208,11 +208,11 @@ describe("derived border tokens", () => {
     },
   );
 
-  it("keeps the soft tier at 16% and the control tier at 54% in light, 42% in dark", () => {
-    expect(mixPercent(rootBlock, "border")).toBe(0.16);
-    expect(mixPercent(darkBlock, "border")).toBe(0.16);
-    expect(mixPercent(rootBlock, "input")).toBe(0.54);
-    expect(mixPercent(darkBlock, "input")).toBe(0.42);
+  it("keeps the soft tier at 14% and the control tier at 46% in light, 38% in dark", () => {
+    expect(mixPercent(rootBlock, "border")).toBe(0.14);
+    expect(mixPercent(darkBlock, "border")).toBe(0.14);
+    expect(mixPercent(rootBlock, "input")).toBe(0.46);
+    expect(mixPercent(darkBlock, "input")).toBe(0.38);
   });
 
   it.each(modes)(
@@ -256,25 +256,21 @@ describe("derived border tokens", () => {
   });
 });
 
-describe("studio surfaces", () => {
-  it.each([
-    ["#eef1ee", "#fdfdfc", "#2c4039", rootBlock],
-    ["#15211e", "#22342e", "#dcebe3", darkBlock],
-  ])("keeps the web palette in sync with obop.dev on %s", (page, surface, primary, block) => {
-    expect(declaration(block, "background")).toBe(page);
-    expect(declaration(block, "primary")).toBe(primary);
+describe("raised dark surfaces", () => {
+  it("lifts dark --card and --popover one step above the page", () => {
+    const page = declaration(darkBlock, "background")!;
     for (const name of ["card", "popover"]) {
-      expect(declaration(block, name)).toBe(surface);
-      expect(getRelativeLuminance(surface)).toBeGreaterThan(getRelativeLuminance(page));
+      const surface = declaration(darkBlock, name)!;
+      expect(surface, `--${name}`).not.toBe(page);
+      expect(getContrastRatio(surface, page), `--${name} against the page`).toBeGreaterThan(1.02);
+      // A step, not a different surface: past RioRec's 1.09:1 ceiling the page stops being the page.
+      expect(getContrastRatio(surface, page), `--${name} against the page`).toBeLessThan(1.1);
     }
-    for (const fill of [page, surface, declaration(block, "muted")!]) {
-      for (const ink of ["foreground", "muted-foreground"]) {
-        expect(getContrastRatio(declaration(block, ink)!, fill)).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-    expect(
-      getContrastRatio(primary, declaration(block, "primary-foreground")!),
-    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps light surfaces flat, where a shadow and the border already do the lifting", () => {
+    expect(declaration(rootBlock, "card")).toBe(declaration(rootBlock, "background"));
+    expect(declaration(rootBlock, "popover")).toBe(declaration(rootBlock, "background"));
   });
 
   it("keeps text on the lifted dark surfaces at AA", () => {

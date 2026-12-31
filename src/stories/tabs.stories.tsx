@@ -886,7 +886,8 @@ export const Workspace: StoryObj<typeof Tabs> = {
     const menu = await body.findByRole("menu");
     await expect(menu).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
+    await waitFor(() => expect(body.queryByRole("menu", { hidden: true })).not.toBeInTheDocument());
+    await waitFor(() => expect(canvasElement).not.toHaveAttribute("aria-hidden", "true"));
     await userEvent.click(canvas.getByRole("tab", { name: "An AI agent" }));
     await expect(canvas.getByText("EMAIL_1")).toBeVisible();
     await expect(canvas.queryByText("anna@example.com")).not.toBeInTheDocument();

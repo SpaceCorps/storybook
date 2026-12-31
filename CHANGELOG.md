@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-- Both CSS entry points now use the obop.dev palette, Albert Sans, softer corners and more defined floating surfaces. Geist remains the fallback. The font and its OFL are included with the styles.
+- Both CSS entry points now use the obop.dev primary colour and focus ring, Albert Sans, softer corners and more defined floating surfaces. Geist remains the fallback. The font and its OFL are included with the styles.
 - Dropdowns, context menus, menubars and popovers slide from their anchor. The tab indicator responds in 150 ms. Reduced motion keeps the same controls with effectively instant changes.
 
 ## 0.4.1
