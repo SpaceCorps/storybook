@@ -169,8 +169,8 @@ describe("Disabled button legibility", () => {
       expect(classes).toContain("disabled:bg-muted");
       expect(classes).toContain("disabled:text-muted-foreground");
       expect(classes).toContain("disabled:opacity-100");
-      // twMerge drops the base `disabled:opacity-60` once the variant sets its own.
-      expect(classes).not.toContain("disabled:opacity-60");
+      // twMerge drops the base `disabled:opacity-70` once the variant sets its own.
+      expect(classes).not.toContain("disabled:opacity-70");
     },
   );
 
@@ -183,7 +183,7 @@ describe("Disabled button legibility", () => {
         </Button>,
       );
       expect(screen.getByRole("button", { name: "Save" }).className).toContain(
-        "disabled:opacity-60",
+        "disabled:opacity-70",
       );
     },
   );
@@ -203,7 +203,7 @@ describe("Disabled button legibility", () => {
   );
 
   it("dims the transparent variants far enough that their label clears 4.5:1 on either page", () => {
-    // The label (--foreground) at 60% over the page (--background), the worst case being light mode.
+    // The label (--foreground) at 70% over the page (--background), the worst case being light mode.
     const mix = (fg: string, bg: string, alpha: number): string =>
       "#" +
       [1, 3, 5]
@@ -219,7 +219,7 @@ describe("Disabled button legibility", () => {
     for (const selector of [":root", ".dark"] as const) {
       const tokens = block(ENTRY_POINTS[0][1], selector);
       const page = token(tokens, "background")!;
-      const label = mix(token(tokens, "foreground")!, page, 0.6);
+      const label = mix(token(tokens, "foreground")!, page, 0.7);
       expect(getContrastRatio(label, page), selector).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -440,7 +440,7 @@ describe("Button focusableWhenDisabled", () => {
       );
       const classes = screen.getByRole("button", { name: "Save" }).className.split(/\s+/);
 
-      expect(classes).toContain("aria-disabled:opacity-60");
+      expect(classes).toContain("aria-disabled:opacity-70");
       expect(classes.some((c) => c.startsWith("aria-disabled:hover:bg-"))).toBe(true);
     },
   );
