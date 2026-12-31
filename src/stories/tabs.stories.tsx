@@ -2,6 +2,13 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, userEvent, waitFor, within } from "@storybook/test";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const meta: Meta<typeof Tabs> = {
@@ -867,4 +874,73 @@ export const Controlled: StoryObj<typeof Tabs> = {
   // An interaction story: the tabs look the same as in Default, which has the baseline.
   parameters: { visual: { disable: true } },
   render: () => <ControlledTabs />,
+};
+
+/** A small workspace to exercise floating menus and segmented controls together. */
+export const Workspace: StoryObj<typeof Tabs> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const actions = canvas.getByRole("button", { name: "Actions" });
+    await userEvent.click(actions);
+    const menu = await body.findByRole("menu");
+    // The portal mounts at zero opacity before the entrance transition starts.
+    await waitFor(() => expect(menu).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("menu", { hidden: true })).not.toBeInTheDocument());
+    await waitFor(() => expect(canvasElement).not.toHaveAttribute("aria-hidden", "true"));
+    await userEvent.click(canvas.getByRole("tab", { name: "An AI agent" }));
+    await expect(canvas.getByText("EMAIL_1")).toBeVisible();
+    await expect(canvas.queryByText("anna@example.com")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("tab", { name: "You" }));
+    await expect(canvas.getByText("anna@example.com")).toBeVisible();
+  },
+  render: () => (
+    <Card className="mx-auto max-w-lg">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle>Contact details</CardTitle>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button>Actions</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>View contact</DropdownMenuItem>
+              <DropdownMenuItem>Review permissions</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <CardDescription>See which details are shared with an agent.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="you">
+          <TabsList aria-label="Who is looking">
+            <TabsTrigger value="you">You</TabsTrigger>
+            <TabsTrigger value="agent">An AI agent</TabsTrigger>
+          </TabsList>
+          {(["you", "agent"] as const).map((view) => (
+            <TabsContent key={view} value={view}>
+              <dl className="divide-y">
+                {[
+                  ["Name", "Anna Lind", "NAME_2"],
+                  ["Email", "anna@example.com", "EMAIL_1"],
+                  ["Tax ID", "SE 000000-0000", "Withheld"],
+                ].map(([label, plain, masked]) => (
+                  <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd>{view === "you" ? plain : <code>{masked}</code>}</dd>
+                  </div>
+                ))}
+              </dl>
+            </TabsContent>
+          ))}
+        </Tabs>
+      </CardContent>
+    </Card>
+  ),
+};
+
+export const WorkspaceDark: StoryObj<typeof Tabs> = {
+  ...Workspace,
+  globals: { theme: "dark" },
 };
