@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { densityToIconButtonSize } from "@/components/ui/density-scale";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCardContentLayout } from "@/components/ui/card-flush-context";
@@ -23,8 +24,10 @@ import { useDensity } from "@/contexts/density-context";
 import type { Densities } from "@/types/density";
 
 import { DataTableCellEditor } from "./data-table-cell-editor";
+import { DataTableColumnFilter } from "./data-table-column-filter";
 import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableColumnOptions } from "./data-table-column-options";
+import { DataTableColumnResizer } from "./data-table-column-resizer";
 import { DataTablePagination, DEFAULT_PAGE_SIZE_OPTIONS } from "./data-table-pagination";
 import { DataTableRowActions } from "./data-table-row-actions";
 import {
@@ -54,6 +57,8 @@ import {
 import { useResponsiveFit } from "./use-columns-hidden-by-width";
 import { ACTIONS_WIDTH_VAR, usePinnedMetrics } from "./use-pinned-metrics";
 import { useColumnVisibility } from "./use-column-visibility";
+import { useColumnWidths } from "./use-column-widths";
+import { getFilterOptions, useDataTableFilter } from "./use-data-table-filter";
 import { useDataTablePagination } from "./use-data-table-pagination";
 import { INTERACTIVE_WITHIN_ROW, useDataTableRowFocus } from "./use-data-table-row-focus";
 import { useDataTableSort } from "./use-data-table-sort";
@@ -125,6 +130,23 @@ export interface DataTableProps<TRow> extends Omit<
   /** Server-side paging: `rows` is the current page and `rowCount` the total. */
   manualPagination?: boolean;
   rowCount?: number;
+
+  /**
+   * A search box above the table. It keeps the rows that have every word in one of their columns.
+   * Columns get filters of their own with `column.filter`. Neither works under `manualPagination`,
+   * where the table only holds one page. Defaults to false.
+   */
+  searchable?: boolean;
+  /** Placeholder and accessible name of the search box. Defaults to "Search". */
+  searchLabel?: string;
+
+  /**
+   * Columns can be made wider and narrower by dragging the edge of their header, or with the arrow
+   * keys on it. The last column takes the room that is left. Defaults to true.
+   */
+  resizable?: boolean;
+  /** Remembers the column widths in the browser (localStorage) under this name. */
+  storageKey?: string;
 
   columnVisibility?: DataTableColumnVisibility;
   defaultColumnVisibility?: DataTableColumnVisibility;
@@ -299,6 +321,10 @@ function DataTableInner<TRow>(
     paginated = true,
     manualPagination = false,
     rowCount,
+    searchable = false,
+    searchLabel = "Search",
+    resizable = true,
+    storageKey,
     columnVisibility,
     defaultColumnVisibility,
     onColumnVisibilityChange,
@@ -353,9 +379,11 @@ function DataTableInner<TRow>(
     onColumnVisibilityChange,
   });
 
+  const filter = useDataTableFilter({ columns, rows, enabled: !manualPagination });
+
   const { sortedRows, isSortable, directionFor, toggleSort } = useDataTableSort({
     columns,
-    rows,
+    rows: filter.filteredRows,
     sort,
     defaultSort,
     onSortChange,
@@ -473,7 +501,8 @@ function DataTableInner<TRow>(
   );
   const pinned = usePinnedMetrics({
     containerRef: scrollContainerRef,
-    enabled: visibleColumns.some(isResponsiveColumn) || foldRowActions || windowedLayout,
+    enabled:
+      visibleColumns.some(isResponsiveColumn) || foldRowActions || windowedLayout || resizable,
     collapsedRef,
     scope: windowedLayout ? actionsScope : undefined,
   });
@@ -532,6 +561,30 @@ function DataTableInner<TRow>(
       detailColumns: narrowed,
     };
   }, [hiddenByWidth, visibleColumns]);
+  const widths = useColumnWidths({
+    columns: renderedColumns,
+    containerRef: scrollContainerRef,
+    enabled: resizable,
+    storageKey,
+  });
+  const lastColumn = renderedColumns.at(-1)?.name;
+  // Once a column was resized all of them have a fixed width, but for the last: it takes what is left.
+  const widthOf = (column: DataTableColumn<TRow>): string | undefined => {
+    if (!widths.resized) return column.width;
+    return column.name === lastColumn ? undefined : `${widths.widthOf(column.name)}px`;
+  };
+  // A cell of a resized table gives way to its column instead of setting its width.
+  const cellWidthStyle = (column: DataTableColumn<TRow>): React.CSSProperties | undefined => {
+    if (widths.resized) {
+      return {
+        width: widthOf(column),
+        maxWidth: "none",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+      };
+    }
+    return column.width ? { width: column.width } : undefined;
+  };
   const hasDetail = detailColumns.length > 0;
   // One pinned cell at the start holds the selection checkbox and the details button, whichever the
   // table has: a second pinned column would need its own offset from the first.
@@ -558,7 +611,17 @@ function DataTableInner<TRow>(
   const detailFooterColumns = detailColumns.filter((column) => column.footer !== undefined);
   const columnCount =
     renderedColumns.length + (hasStartColumn ? 1 : 0) + (hasActionsColumn ? 1 : 0);
-  const showToolbar = Boolean(toolbar?.left || toolbar?.right || showColumnOptions);
+  // Search and filters are for a table that holds all its rows.
+  const showSearch = searchable && !manualPagination;
+  const filterable =
+    showSearch || (!manualPagination && visibleColumns.some((column) => column.filter));
+  const showToolbar = Boolean(
+    toolbar?.left || toolbar?.right || showColumnOptions || filterable || filter.active,
+  );
+  // What is found starts on the first page.
+  const toFirstPage = () => {
+    if (pagination.page !== 1) pagination.setPage(1);
+  };
 
   // Windowing and roving row focus are mutually dependent — the virtualizer pins the focused row
   // into its rendered range, and moving focus scrolls through the virtualizer — so `scrollToIndex`
@@ -654,7 +717,7 @@ function DataTableInner<TRow>(
   const fitColumn = (
     kind: "select" | "actions",
   ): { className: string; style?: React.CSSProperties } => {
-    if (!virtualization.active) return { className: "w-0" };
+    if (!virtualization.active && !widths.resized) return { className: "w-0" };
     if (kind === "actions") {
       const needed = rowActionsCollapsed
         ? reservedActions(pinned.foldedActionsPx, 1)
@@ -811,7 +874,9 @@ function DataTableInner<TRow>(
       return (
         <TableRow>
           <TableCell colSpan={Math.max(1, columnCount)} className="text-center">
-            {emptyState ?? <span className="text-muted-foreground">No results.</span>}
+            {(rows.length > 0 ? null : emptyState) ?? (
+              <span className="text-muted-foreground">No results.</span>
+            )}
           </TableCell>
         </TableRow>
       );
@@ -916,10 +981,10 @@ function DataTableInner<TRow>(
                 dataTableCellAlignVariant({ align: column.align ?? "Left" }),
                 dataTableCellWrapClass(column),
               )}
-              style={column.width ? { width: column.width } : undefined}
+              style={cellWidthStyle(column)}
               data-truncate={dataTableCellTruncates(column) ? "" : undefined}
               onMouseEnter={
-                dataTableCellTruncates(column)
+                dataTableCellTruncates(column) || widths.resized
                   ? (event) => revealTruncatedText(event.currentTarget)
                   : undefined
               }
@@ -1022,7 +1087,40 @@ function DataTableInner<TRow>(
           // Flush content clips its overflow and has no padding above the toolbar, so the first
           // control's focus ring (ring plus offset, 4px) would be cut off along the top.
           className={inset ? "px-6 pt-1.5" : undefined}
-          left={toolbar?.left}
+          left={
+            <>
+              {showSearch ? (
+                <Input
+                  type="search"
+                  aria-label={searchLabel}
+                  placeholder={`${searchLabel}...`}
+                  className="w-64 max-w-full"
+                  value={filter.search}
+                  onChange={(event) => {
+                    filter.setSearch(event.target.value);
+                    toFirstPage();
+                  }}
+                />
+              ) : null}
+              {toolbar?.left}
+              {filterable || filter.active ? (
+                // Kept in place while there is nothing to clear: a toolbar that appears with the
+                // first filter would push the table, and the open filter, down under the pointer.
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className={filter.active ? undefined : "invisible"}
+                  onClick={() => {
+                    filter.clear();
+                    toFirstPage();
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : null}
+            </>
+          }
           right={
             <>
               {toolbar?.right}
@@ -1040,7 +1138,9 @@ function DataTableInner<TRow>(
             ? // The card's own border frames the table; the divider only separates it from the
               // card header above.
               cardLayout === "flush" && "border-t border-border"
-            : "rounded-box border border-border bg-background [--sc-data-table-surface:var(--background)]",
+            : // Clipped to the rounded border: the header's opaque fill and a last row's hover are square
+              // and would paint over the corners. `clip`, not `hidden`, so this adds no scroll container.
+              "overflow-clip rounded-box border border-border bg-background [--sc-data-table-surface:var(--background)]",
         )}
       >
         {caption && showCaption ? (
@@ -1092,7 +1192,8 @@ function DataTableInner<TRow>(
             inset && "[&_tr>:first-child]:ps-6 [&_tr>:last-child]:pe-6",
             // Windowed: fixed layout takes widths from `column.width` (or an equal split) and holds
             // them, so columns do not twitch as longer content scrolls into the window.
-            virtualization.active && "sc-data-table-virtualized table-fixed",
+            virtualization.active && "sc-data-table-virtualized",
+            (virtualization.active || widths.resized) && "table-fixed",
           )}
           // The scroller: wide content scrolls here instead of overflowing the card, and a scroll
           // that hits an end does not chain to the page. The scrollbar takes its colours from the
@@ -1103,6 +1204,14 @@ function DataTableInner<TRow>(
           containerRef={scrollContainerRef}
           containerStyle={virtualization.containerStyle}
           {...tableProps}
+          style={
+            widths.resized
+              ? {
+                  ...tableProps.style,
+                  width: `max(100%, ${widths.total + (hasStartColumn ? reservedStart : 0) + reservedActions(rowActionsCollapsed ? pinned.foldedActionsPx : pinned.unfoldedActionsPx, rowActionsCollapsed ? 1 : maxActionCount)}px)`,
+                }
+              : tableProps.style
+          }
         >
           {caption ? <TableCaption className="sr-only">{caption}</TableCaption> : null}
           <TableHeader>
@@ -1145,6 +1254,46 @@ function DataTableInner<TRow>(
                   sortable={isSortable(column)}
                   direction={directionFor(column)}
                   onToggleSort={toggleSort}
+                  data-column={column.name}
+                  resized={widths.resized}
+                  {...(widths.resized
+                    ? {
+                        column: { ...column, width: widthOf(column) },
+                        style: { maxWidth: "none", overflow: "hidden" },
+                      }
+                    : {})}
+                  control={
+                    column.filter && !manualPagination ? (
+                      <DataTableColumnFilter
+                        label={column.header ?? column.name}
+                        kind={column.filter}
+                        value={filter.filters[column.name]}
+                        options={
+                          column.filter === "select"
+                            ? () =>
+                                getFilterOptions(
+                                  column,
+                                  rows,
+                                  [filter.filters[column.name] ?? []].flat(),
+                                )
+                            : []
+                        }
+                        onChange={(value) => {
+                          filter.setFilter(column.name, value);
+                          toFirstPage();
+                        }}
+                      />
+                    ) : undefined
+                  }
+                  resizer={
+                    resizable && column.name !== lastColumn ? (
+                      <DataTableColumnResizer
+                        name={column.name}
+                        label={column.header ?? column.name}
+                        widths={widths}
+                      />
+                    ) : undefined
+                  }
                 />
               ))}
 
@@ -1177,6 +1326,7 @@ function DataTableInner<TRow>(
                         dataTableCellAlignVariant({ align: column.align ?? "Left" }),
                         dataTableCellWrapClass(column),
                       )}
+                      style={widths.resized ? cellWidthStyle(column) : undefined}
                     >
                       {column.footer}
                     </TableCell>

@@ -105,6 +105,16 @@ export interface DataTableColumn<TRow> {
   nowrap?: boolean;
   /** Cell becomes editable when the table is `editable`. Defaults to false. */
   editable?: boolean;
+  /**
+   * Puts a filter button in the header: `"text"` looks for a text in the column, `"select"` offers the
+   * column's values as a list to pick from (for a state or an owner, not for a free text).
+   */
+  filter?: "text" | "select";
+  /**
+   * The text the column is searched and filtered by, when the accessor value is not what a person
+   * reads in the cell. Defaults to the accessor value as text.
+   */
+  filterValue?: (row: TRow) => string;
   /** Comparator override; defaults to the shared value comparator in utils.ts. */
   compare?: (a: unknown, b: unknown) => number;
 }
@@ -141,6 +151,12 @@ export interface DataTableCellCommitEvent<TRow> {
   /** The accessor value the editor started from. */
   previousValue: unknown;
 }
+
+/** Column filters by column `name`: a text to contain, or the values to keep. */
+export type DataTableFilters = Record<string, string | string[]>;
+
+/** Column widths in px by column `name`. */
+export type DataTableColumnWidths = Record<string, number>;
 
 /** Left/right content slots rendered above the table. */
 export interface DataTableToolbarSlots {

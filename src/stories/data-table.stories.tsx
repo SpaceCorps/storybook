@@ -86,6 +86,29 @@ const rowActions: DataTableRowAction<Deployment>[] = [
   },
 ];
 
+/** Search, a filter per column, and columns to resize. The widths are kept in the browser. */
+export const SearchFilterAndResize: StoryObj = {
+  render: () => (
+    <div className="w-[900px]">
+      <DataTable
+        caption="Deployments"
+        columns={[
+          { name: "service", header: "Service", filter: "text" },
+          { name: "environment", header: "Environment", filter: "select" },
+          { name: "status", header: "Status", filter: "select" },
+          { name: "requests", header: "Requests", align: "Right" },
+          { name: "owner", header: "Owner", filter: "select" },
+        ]}
+        rows={deployments}
+        getRowId={(row) => row.id}
+        searchable
+        searchLabel="Search deployments"
+        storageKey="story-deployments"
+      />
+    </div>
+  ),
+};
+
 const FullFeaturedDemo = () => {
   // The table never mutates its rows: committed edits are applied here and passed back in.
   const [rows, setRows] = React.useState(deployments);

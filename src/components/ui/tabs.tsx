@@ -108,8 +108,8 @@ type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &
  * - A vertical list is not a scroller (see `data-[orientation=vertical]:overflow-visible`).
  */
 /*
- * The selected tab's tint is one highlight that travels: it slides to the tab that is picked (200 ms
- * on the travel curve, 1 ms under reduced motion) instead of fading out on one tab and in on the
+ * The selected tab's tint is one highlight that travels: it slides to the tab that is picked (150 ms
+ * on the response curve, 1 ms under reduced motion) instead of fading out on one tab and in on the
  * next, so a change of section reads as one move in a direction.
  *
  * The highlight is laid over the selected tab from its measured box, behind the tabs' text. Until it
@@ -242,7 +242,7 @@ const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, T
           ref={indicatorRef}
           aria-hidden="true"
           data-slot="tabs-indicator"
-          className="pointer-events-none absolute left-0 top-0 -z-10 hidden rounded-[calc(var(--radius-boxes)-5px)] bg-foreground/10 transition-[translate,width,height] duration-(--motion-base) ease-in-out-snap forced-colors:bg-transparent"
+          className="pointer-events-none absolute left-0 top-0 -z-10 hidden rounded-[calc(var(--radius-boxes)-5px)] bg-foreground/10 transition-[translate,width,height] duration-(--motion-fast) ease-out-snap forced-colors:bg-transparent"
         />
       </TabsPrimitive.List>
     );

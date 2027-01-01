@@ -129,10 +129,36 @@ function useKeyboardScrollable(ref: React.RefObject<HTMLElement | null>): boolea
   return scrollable;
 }
 
+/** Whether the sidebar was left open on the last visit; `undefined` when nothing was kept. */
+function readSidebarOpen(): boolean | undefined {
+  if (typeof document === "undefined") return undefined;
+  const kept = document.cookie.split("; ").find((c) => c.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
+  const value = kept?.slice(SIDEBAR_COOKIE_NAME.length + 1);
+  return value === "true" ? true : value === "false" ? false : undefined;
+}
+
+const subscribeToNothing = () => () => {};
+
+/**
+ * What was kept from the last visit, read once. A server cannot see it, so a server-rendered page is
+ * hydrated with the default and takes the kept state right after.
+ */
+function useKeptSidebarOpen(): boolean | undefined {
+  const kept = React.useRef<{ open: boolean | undefined } | null>(null);
+  return React.useSyncExternalStore(
+    subscribeToNothing,
+    () => (kept.current ??= { open: readSidebarOpen() }).open,
+    () => undefined,
+  );
+}
+
 const SidebarProvider = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
+    /** Whether it starts open, for someone who has not opened or closed it here before. */
     defaultOpen?: boolean;
+    /** Start as it was left on the last visit, when `open` is not given. Defaults to true. */
+    remember?: boolean;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
   }
@@ -140,6 +166,7 @@ const SidebarProvider = React.forwardRef<
   (
     {
       defaultOpen = true,
+      remember = true,
       open: openProp,
       onOpenChange: setOpenProp,
       className,
@@ -154,8 +181,10 @@ const SidebarProvider = React.forwardRef<
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen);
-    const open = openProp ?? _open;
+    const kept = useKeptSidebarOpen();
+    const [initialOpen] = React.useState(defaultOpen);
+    const [_open, _setOpen] = React.useState<boolean>();
+    const open = openProp ?? _open ?? (remember ? kept : undefined) ?? initialOpen;
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
         const openState = typeof value === "function" ? value(open) : value;

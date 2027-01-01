@@ -7,7 +7,7 @@ import { controlHeight, controlSize, densityText } from "../density-scale";
  * the label toward the page colour together, which left the label at 3.3:1 on a white page for the
  * default button (and 2.0:1 for destructive) — grey text on a grey pill. A flat muted surface keeps
  * the label above 5:1 in both themes and still reads as unavailable next to its live twin. The
- * transparent variants (outline, ghost, link...) keep dimming, at 60% instead of 50% so their label
+ * transparent variants (outline, ghost, link...) keep dimming, at 70% instead of 50% so their label
  * clears 4.5:1 on both pages.
  */
 const solidDisabled =
@@ -23,11 +23,11 @@ const solidSoftDisabled =
 const surfaceSoftDisabled = "aria-disabled:hover:text-inherit";
 
 export const buttonVariant = cva(
-  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-field font-medium transition-pressable motion-safe:not-aria-disabled:not-disabled:active:translate-y-px not-aria-disabled:not-disabled:active:scale-(--motion-press-scale) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-(--radius-fields) font-medium transition-pressable motion-safe:not-aria-disabled:not-disabled:active:translate-y-px not-aria-disabled:not-disabled:active:scale-(--motion-press-scale) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-70 aria-disabled:cursor-not-allowed aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: `bg-primary text-primary-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
+        default: `rounded-full bg-primary text-primary-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
         destructive: `bg-[var(--destructive-200)] text-[var(--destructive-800)] dark:bg-[var(--destructive-800)] dark:text-[var(--destructive-100)] hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
         "destructive-solid": `bg-destructive text-destructive-foreground shadow-sm hover:brightness-90 ${solidDisabled} ${solidSoftDisabled}`,
         outline: `border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground aria-disabled:hover:bg-background ${surfaceSoftDisabled}`,
@@ -43,8 +43,8 @@ export const buttonVariant = cva(
       },
       size: {
         default: `${controlHeight.Medium} px-4 ${densityText.Medium}`,
-        sm: `${controlHeight.Small} rounded-field px-3 ${densityText.Small}`,
-        lg: `${controlHeight.Large} rounded-field px-8 ${densityText.Large}`,
+        sm: `${controlHeight.Small} px-3 ${densityText.Small}`,
+        lg: `${controlHeight.Large} px-8 ${densityText.Large}`,
         icon: `${controlSize.Medium} shrink-0`,
         "icon-sm": `${controlSize.Small} shrink-0`,
         "icon-lg": `${controlSize.Large} shrink-0`,

@@ -74,7 +74,7 @@ export interface AppShellProps {
     item: AppShellNavItem,
     props: { className?: string; children: React.ReactNode },
   ) => React.ReactElement;
-  /** Start collapsed to the icon rail. */
+  /** Start collapsed to the icon rail, for someone who has not opened or closed it here before. */
   defaultCollapsed?: boolean;
   /** The navigation landmark's accessible name. Defaults to "Main". */
   navLabel?: string;
