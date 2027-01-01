@@ -100,7 +100,7 @@ export const AllDensities: Story = {
 
             <div className="space-y-4">
               <h3 className="text-sm font-medium">Calendar</h3>
-              {/* Keep the visible weeks and the highlighted day stable across month changes. */}{" "}
+              {/* Keep the visible weeks and the highlighted day stable across month changes. */}
               <Calendar
                 mode="single"
                 defaultMonth={new Date(2026, 11, 1)}
