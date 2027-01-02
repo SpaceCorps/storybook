@@ -41,31 +41,73 @@ async function assets(page) {
   });
 }
 
-// Render using the actual cascade, including declarations in the document after tokens.css.
-async function pairs(page, theme) {
-  return page.evaluate((name) => {
+// Some legacy pages use navy for both themes. Recognize their unchanged
+// --bg even if a site forgot its opt-in attribute, so the check can catch it.
+async function fixedDarkSurface(page) {
+  return page.evaluate(() => {
     const root = document.documentElement;
-    root.dataset.theme = name;
-    root.classList.toggle("dark", name === "dark");
-    const probe = document.createElement("span");
-    probe.style.position = "fixed";
-    document.body.append(probe);
-    const tokens = ["primary", "accent", "success", "destructive", "info", "warning"];
-    const result = tokens.map((token) => {
-      const fg = "--" + token + "-foreground";
-      const bg = "--" + token;
-      const style = getComputedStyle(root);
-      if (!style.getPropertyValue(fg) || !style.getPropertyValue(bg)) {
-        throw new Error("Missing token pair " + token);
-      }
-      probe.style.color = "var(" + fg + ")";
-      probe.style.backgroundColor = "var(" + bg + ")";
-      const computed = getComputedStyle(probe);
-      return [token, computed.color, computed.backgroundColor];
+    if (root.dataset.docsSurface === "dark") return true;
+    return ["light", "dark"].every((theme) => {
+      root.dataset.theme = theme;
+      root.classList.toggle("dark", theme === "dark");
+      return getComputedStyle(root).getPropertyValue("--bg").trim().toLowerCase() === "#090d16";
     });
-    probe.remove();
-    return result;
-  }, theme);
+  });
+}
+
+// Render using the actual cascade, including declarations in the document after tokens.css.
+async function pairs(page, theme, fixedDark) {
+  return page.evaluate(
+    ({ name, fixedDark }) => {
+      const root = document.documentElement;
+      root.dataset.theme = name;
+      root.classList.toggle("dark", name === "dark");
+      const probe = document.createElement("span");
+      probe.style.position = "fixed";
+      document.body.append(probe);
+      const tokens = ["primary", "accent", "success", "destructive", "info", "warning"];
+      const result = tokens.map((token) => {
+        const fg = "--" + token + "-foreground";
+        const bg = "--" + token;
+        const style = getComputedStyle(root);
+        if (!style.getPropertyValue(fg) || !style.getPropertyValue(bg)) {
+          throw new Error("Missing token pair " + token);
+        }
+        probe.style.color = "var(" + fg + ")";
+        probe.style.backgroundColor = "var(" + bg + ")";
+        const computed = getComputedStyle(probe);
+        return [token, computed.color, computed.backgroundColor];
+      });
+      if (fixedDark) {
+        const canvas = new OffscreenCanvas(1, 1).getContext("2d");
+        for (const token of ["text-muted", "text-dim"]) {
+          for (const surface of ["bg", "bg-card", "bg-card-hover"]) {
+            const style = getComputedStyle(root);
+            if (!style.getPropertyValue("--" + token) || !style.getPropertyValue("--" + surface)) {
+              throw new Error("Missing fixed surface token pair " + token + " on " + surface);
+            }
+            probe.style.color = "var(--" + token + ")";
+            probe.style.backgroundColor = "var(--" + surface + ")";
+            const computed = getComputedStyle(probe);
+            // Both card tokens are translucent. Paint them over the actual page color.
+            canvas.fillStyle = style.getPropertyValue("--bg").trim();
+            canvas.fillRect(0, 0, 1, 1);
+            canvas.fillStyle = computed.backgroundColor;
+            canvas.fillRect(0, 0, 1, 1);
+            const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+            result.push([
+              token + " on " + surface,
+              computed.color,
+              "rgb(" + [r, g, b].join(", ") + ")",
+            ]);
+          }
+        }
+      }
+      probe.remove();
+      return result;
+    },
+    { name: theme, fixedDark },
+  );
 }
 
 function rgb(value) {
@@ -96,7 +138,12 @@ async function backdrop(item) {
 async function inspect(page, url) {
   const response = await page.goto(url, { waitUntil: "load" });
   if (!response?.ok()) throw new Error("Page returned " + response?.status());
+  const fixedDark = await fixedDarkSurface(page);
   if (preview) {
+    if (fixedDark)
+      await page.locator("html").evaluate((root) => {
+        root.dataset.docsSurface = "dark";
+      });
     await page.locator(".logo-badge").evaluateAll((badges) => {
       for (const badge of badges) {
         if (getComputedStyle(badge).backgroundImage.startsWith("linear-gradient(")) {
@@ -121,8 +168,17 @@ async function inspect(page, url) {
   let labels = 0;
   let focused = 0;
   for (const theme of ["light", "dark"]) {
-    for (const [token, fg, bg] of await pairs(page, theme)) {
+    for (const [token, fg, bg] of await pairs(page, theme, fixedDark)) {
       check(theme + " token " + token, fg, bg);
+    }
+    if (fixedDark) {
+      for (const selector of [".hero p:visible", ".terminal-title:visible, .metric-lbl:visible"]) {
+        const item = page.locator(selector).first();
+        if (!(await item.count())) continue;
+        const color = await item.evaluate((el) => getComputedStyle(el).color);
+        for (const bg of await backdrop(item)) check(theme + " " + selector, color, bg);
+        labels++;
+      }
     }
     const controls = page.locator(
       ".btn-primary:visible, .logo-badge:visible, .tab-btn.active:visible",
