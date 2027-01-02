@@ -905,6 +905,28 @@ When embedding in desktop webviews (such as Tauri), clicking external links shou
 Every release also attaches the packed `.tgz` to its GitHub Release, so a consumer that cannot reach
 GitHub Packages can depend on the tarball URL instead. Prefer the registry install above.
 
+## Static CLI documentation sites
+
+The standalone CLI sites use their own sky-blue accent, status colors and Albert Sans assets. Keep the docs override separate from the React theme. From a pinned checkout containing this change, copy `src/styles/docs-contrast.css` beside the site's `tokens.css`. The package also exports `@spacecorps/components/styles/docs-contrast.css` from versions that include this file.
+
+Load the override **after** the page's styles. Add `data-docs-gradient` only to a badge that uses a primary-to-accent gradient. Plain and translucent badges keep their own backgrounds. For pages that keep navy backgrounds in both themes, add `data-docs-surface="dark"` to `<html>` to keep muted and dim text readable. Omit this attribute on pages whose surfaces change with the theme.
+
+```html
+<link rel="stylesheet" href="./docs-contrast.css" />
+<span class="logo-badge" data-docs-gradient>Rust CLI</span>
+```
+
+From this repository, after `vp install --frozen-lockfile` and `vp run test-storybook:install`, run the following against a served page. Use its actual base path, including a trailing slash for a directory.
+
+```sh
+node scripts/check-docs.mjs --preview https://spacecorps.github.io/Exa-Cli/
+node scripts/check-docs.mjs https://spacecorps.github.io/Exa-Cli/
+```
+
+Preview injects the stylesheet locally, marks existing gradient badges and detects pages using `--bg: #090d16` in both themes. On these pages the check also covers muted and dim text on the page and both card states, plus samples of the rendered hero and secondary labels. The second command checks what is deployed. Both accept multiple URLs. Set `CHROME_CHANNEL=chrome` to use installed Chrome.
+
+The check reports token pairs separately from visible primary actions, active tabs and badges. It checks both themes, hover and keyboard outlines on interactive labels, opaque gradient stops and three samples behind translucent labels. It checks that Albert Sans loads from the site directory and that `albert-sans-OFL.txt` contains the license. A failure returns a nonzero exit code. This is a focused smoke test. Review custom gradients, other controls and the full page separately.
+
 ## Releasing
 
 1. Land the work on `development`, then merge `development` into `main` (this redeploys the hosted Storybook).

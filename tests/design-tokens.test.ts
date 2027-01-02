@@ -313,3 +313,38 @@ describe("invalid control borders", () => {
     ).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("opt-in CLI docs colors", () => {
+  const css = readCssInlined(resolve(__dirname, "..", "src/styles/docs-contrast.css"));
+
+  it.each([
+    ["accent", "#38bdf8"],
+    ["destructive", "#ef4444"],
+    ["success", "#10b981"],
+    ["info", "#3b82f6"],
+    ["info", "#38bdf8"],
+  ])("keeps normal text on %s %s above 4.5:1", (token, background) => {
+    const color = declaration(css, token + "-foreground");
+    expect(color).toMatch(/^#(?:[\da-f]{3}|[\da-f]{6})$/i);
+    const hex = color?.length === 4 ? color.replace(/[\da-f]/gi, "$&$&") : color;
+    expect(getContrastRatio(hex ?? "", background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(["text-muted", "text-dim"])("scopes %s to fixed navy docs surfaces", (token) => {
+    const fixed = /:root\[data-docs-surface="dark"\]\s*\{[^}]+\}/.exec(css)?.[0] ?? "";
+    const color = declaration(fixed, token);
+    expect(color).toMatch(/^#[\da-f]{6}$/i);
+    expect(declaration(css.replace(fixed, ""), token)).toBeUndefined();
+    // Check the page and both card colors at full opacity, including hover.
+    for (const background of ["#090d16", "#121624", "#1c233a"]) {
+      expect(getContrastRatio(color ?? "", background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps the docs palette out of the component theme", () => {
+    expect(globalsCss).not.toContain("data-docs-surface");
+    expect(globalsCss).not.toContain("data-docs-gradient");
+    expect(css).toContain(".btn-primary:hover");
+    expect(css).toContain(":focus-visible");
+  });
+});
