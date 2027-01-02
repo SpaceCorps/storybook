@@ -9,6 +9,13 @@ html:not([data-theme="light"]) {
   --info-foreground: #000;
 }
 
+/* These legacy pages keep navy surfaces even when the controls switch themes.
+ * Pages whose surfaces follow the theme keep their own text tokens. */
+:root[data-docs-surface="dark"] {
+  --text-muted: #c0cec8;
+  --text-dim: #a0aec0;
+}
+
 .btn-primary,
 .btn-primary:hover,
 .logo-badge[data-docs-gradient] {

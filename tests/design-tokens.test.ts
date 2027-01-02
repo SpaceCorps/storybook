@@ -330,7 +330,19 @@ describe("opt-in CLI docs colors", () => {
     expect(getContrastRatio(hex ?? "", background)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["text-muted", "text-dim"])("scopes %s to fixed navy docs surfaces", (token) => {
+    const fixed = /:root\[data-docs-surface="dark"\]\s*\{[^}]+\}/.exec(css)?.[0] ?? "";
+    const color = declaration(fixed, token);
+    expect(color).toMatch(/^#[\da-f]{6}$/i);
+    expect(declaration(css.replace(fixed, ""), token)).toBeUndefined();
+    // Check the page and both card colors at full opacity, including hover.
+    for (const background of ["#090d16", "#121624", "#1c233a"]) {
+      expect(getContrastRatio(color ?? "", background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("keeps the docs palette out of the component theme", () => {
+    expect(globalsCss).not.toContain("data-docs-surface");
     expect(globalsCss).not.toContain("data-docs-gradient");
     expect(css).toContain(".btn-primary:hover");
     expect(css).toContain(":focus-visible");
