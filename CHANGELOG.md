@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- CLI documentation sites can opt into clearer status labels, gradient badges and keyboard focus rings with `@spacecorps/components/styles/docs-contrast.css`. The default React theme stays the same.
+- Run `scripts/check-docs.mjs` from the source checkout to check both themes, hover and focus states, and delivery of Albert Sans and its license from the site directory.
+
 ## 0.5.0
 
 - Both CSS entry points now use the obop.dev primary colour and focus ring, Albert Sans, softer corners and more defined floating surfaces. Geist remains the fallback. The font and its OFL are included with the styles.
